@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Lectura pública (la app de los estudiantes no necesita login)
+    match /{document=**} {
+      allow read: if true;
+      // Escritura solo para el administrador autenticado
+      allow write: if request.auth != null;
+    }
+  }
+}

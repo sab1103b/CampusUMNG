@@ -1,25 +1,4 @@
-**/[L|l]ibrary/
-**/[T|t]emp/
-**/[O|o]bj/
-**/[B|b]uild/
-**/[B|b]uilds/
-**/[L|l]ogs/
-**/[U|u]ser[S|s]ettings/
-*.csproj
-*.sln
-*.suo
-**/MapboxConfiguration.txt
-# Reportes PDF generados desde el Editor
-/campus/Reportes/
-
-# Códigos de registro de administradores (solo para el dueño del proyecto)
-/campus/CodigosRegistroAdmin*.txt
-
-# Respaldos locales de la base de datos
-/campus/Respaldos/
-
-# Temporales de la build de Android (IL2CPP)
-**/.utmp/
-
-# Estado interno de Plastic SCM (Unity Version Control)
-**/.plastic/
+node_modules
+dist
+.env
+.firebase
