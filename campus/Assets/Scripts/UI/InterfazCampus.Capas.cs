@@ -17,12 +17,6 @@ public partial class InterfazCampus
     // ==================================================================
 
     private CamaraMapa camaraControles;
-    private TMP_Text etiquetaPerspectiva;
-
-    private void AlCambiarPerspectiva(bool tresD)
-    {
-        if (etiquetaPerspectiva != null) etiquetaPerspectiva.text = tresD ? "2D" : "3D";
-    }
 
     private void AvisarSiUbicacionAproximada()
     {
@@ -51,7 +45,6 @@ public partial class InterfazCampus
         Canvas canvas = referenciaChips.GetComponentInParent<Canvas>(true);
         if (canvas == null) return;
         Transform usuario = canvas.rootCanvas.transform;
-        TMP_FontAsset fuente = fichaNombre != null ? fichaNombre.font : TMP_Settings.defaultFontAsset;
 
         Transform grupo = usuario.Find("ControlesMapa");   // puede existir si se creó con la herramienta del Editor
         if (grupo == null)
@@ -71,27 +64,16 @@ public partial class InterfazCampus
         Button botonMiUbicacion = miUbicacion != null ? miUbicacion.GetComponent<Button>() : null;
         if (botonMiUbicacion != null) botonMiUbicacion.onClick.AddListener(AvisarSiUbicacionAproximada);
 
-        // Botón de perspectiva: dice "3D" en la vista de arriba y "2D" en la isométrica
+        // El selector común sustituye el botón con OnClick serializado en la escena.
+        camaraControles = control;
+        controlesCampus = (RectTransform)grupo;
         Transform perspectiva = grupo.Find("BotonPerspectiva");
-        Button botonPerspectiva = perspectiva != null
-            ? perspectiva.GetComponent<Button>()
-            : UIRapida.BotonMapaTexto(grupo, "BotonPerspectiva", "3D", fuente, null);
-        if (perspectiva == null && botonPerspectiva != null) botonPerspectiva.onClick.AddListener(control.AlternarPerspectiva);
-
-        TMP_Text etiqueta = botonPerspectiva != null ? botonPerspectiva.GetComponentInChildren<TMP_Text>(true) : null;
-        if (etiqueta != null)
-        {
-            etiqueta.text = control.Es3D ? "2D" : "3D";
-            etiqueta.fontSize = UIRapida.TamSubtitulo;
-            etiquetaPerspectiva = etiqueta;
-            camaraControles = control;
-            control.PerspectivaCambiada += AlCambiarPerspectiva;   // se quita en OnDestroy
-        }
+        if (perspectiva != null) perspectiva.gameObject.SetActive(false);
 
         // Grupo antiguo (creado en el Editor, sin ajuste automático): crece según cuántos botones tenga
         if (grupo.GetComponent<ContentSizeFitter>() == null)
         {
-            int n = grupo.childCount;
+            int n = grupo.childCount - (perspectiva != null ? 1 : 0);
             ((RectTransform)grupo).sizeDelta = new Vector2(UIRapida.TamBotonMapa,
                 n * UIRapida.TamBotonMapa + Mathf.Max(0, n - 1) * UIRapida.Esp3);
         }
@@ -122,7 +104,7 @@ public partial class InterfazCampus
     // Límites de la franja libre en coordenadas de mundo (en un Canvas Overlay = píxeles de pantalla)
     private static readonly Vector3[] esquinas = new Vector3[4];
 
-    private bool FranjaLibre(out float yArriba, out float yAbajo)
+    private bool FranjaLibre(out float yArriba, out float yAbajo, bool reservarSelector = true)
     {
         yArriba = float.PositiveInfinity;
         yAbajo = float.NegativeInfinity;
@@ -139,6 +121,18 @@ public partial class InterfazCampus
         {
             referenciaChips.GetWorldCorners(c);
             yArriba = Mathf.Min(yArriba, c[0].y);
+        }
+        if (pildoraClima != null)
+        {
+            pildoraClima.GetWorldCorners(c);
+            yArriba = Mathf.Min(yArriba, c[0].y);
+        }
+        if (selectorSedes != null)
+        {
+            var raiz = (RectTransform)selectorSedes.parent;
+            float minimo = UIRapida.AltoBarraSuperior + AltoSelector + UIRapida.ToqueMinimo;
+            yArriba = Mathf.Min(yArriba, raiz.TransformPoint(new Vector3(0, raiz.rect.yMax - minimo)).y);
+            if (reservarSelector) yArriba -= AltoSelector * selectorSedes.lossyScale.y;
         }
         if (referenciaBarraRuta != null)
         {

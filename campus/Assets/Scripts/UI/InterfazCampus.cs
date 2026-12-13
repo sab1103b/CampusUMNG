@@ -264,6 +264,7 @@ public partial class InterfazCampus : MonoBehaviour
             comoLlegar.FichaAbierta = EstaFichaAbierta;   // para no avisar de un destino que ya nadie mira
         }
 
+        PrepararSedes();
         PrepararPantallaMovil();
         ActualizarMenu();
         AplicarFuentesEscena();   // al final: después de estilizar y de corregir los textos
@@ -311,7 +312,6 @@ public partial class InterfazCampus : MonoBehaviour
             comoLlegar.DestinoNoDisponible -= AlPerderDestino;
             comoLlegar.FichaAbierta = null;
         }
-        if (camaraControles != null) camaraControles.PerspectivaCambiada -= AlCambiarPerspectiva;
     }
 
     private bool EstaFichaAbierta() => ui != null && ui.EstaVisible(PFicha);
@@ -464,6 +464,7 @@ public partial class InterfazCampus : MonoBehaviour
         }
         if (ui == null || ui.PantallaActual != PUsuario) return false;   // las demás pantallas las cierra el UIManager
 
+        if (enCalle100) return AtrasCalle();
         Capa capa = CapaAbierta();
         if (capa == Capa.MenuPerfil || capa == Capa.Resultados)
         {
@@ -501,7 +502,7 @@ public partial class InterfazCampus : MonoBehaviour
         // La barra de ruta se ve mientras hay ruta y el mapa está despejado (sin otra capa encima)
         if (barraRuta != null && comoLlegar != null && ui != null)
         {
-            bool verBarra = comoLlegar.RutaActiva && ui.PantallaActual == PUsuario && CapaAbierta() == Capa.Ninguna;
+            bool verBarra = !enCalle100 && comoLlegar.RutaActiva && ui.PantallaActual == PUsuario && CapaAbierta() == Capa.Ninguna;
             if (barraRuta.activeSelf != verBarra)
             {
                 barraRuta.SetActive(verBarra);
@@ -603,7 +604,8 @@ public partial class InterfazCampus : MonoBehaviour
 
         // Fuera del mapa la ruta se pausa (sin línea ni pin en el editor/formulario, pantalla con apagado normal)
         bool enMapa = pantalla == PUsuario || pantalla == PFicha;
-        if (comoLlegar != null) comoLlegar.Pausar(!enMapa);
+        if (comoLlegar != null) comoLlegar.Pausar(!enMapa || enCalle100);
+        if (enMapa) ajustarSedes = true;
 
         // Al salir del mapa no queda nada abierto para la próxima vez
         if (!enMapa)

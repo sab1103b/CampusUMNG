@@ -124,9 +124,10 @@ public partial class ComoLlegarController : MonoBehaviour
     // ----- Estado de solo lectura (lo usa el panel de pruebas del Editor) -----
     public LugaresService.Lugar Destino => seleccionado;
     public LugaresService.Servicio ServicioDestino => servicioSel;
+    public LugaresService.Lugar DestinoVisible => rutaActiva ? seleccionado : destinoMostrado;
     public bool RutaActiva => rutaActiva;
     public bool Pausado => pausado;
-    public bool ListoParaCalcular => mapaListo && ubicacion.TieneOrigen;
+    public bool ListoParaCalcular => (mapaListo || red.Lista) && ubicacion.TieneOrigen;
     /// <summary>Última ruta calculada para el destino actual (null mientras se calcula o si no hay ruta).</summary>
     public RedCaminos.Ruta UltimaRuta { get; private set; }
     public int PuntosDibujados => linea.positionCount;
@@ -179,7 +180,12 @@ public partial class ComoLlegarController : MonoBehaviour
     }
 
     // Se marcan y se atienden en el siguiente Update (para entonces RedCaminos ya reconstruyó)
-    private void AlIniciarMapa() => mapaListo = true;
+    private void AlIniciarMapa()
+    {
+        mapaListo = true;
+        mapaCambiado = true;
+        if (rutaActiva) pendiente = true;
+    }
     private void AlCargarLugares(List<LugaresService.Lugar> _) => RefrescarSeleccion();
     private void AlActualizarMapa() => mapaCambiado = true;
     private void AlCargarRed() => redCambiada = true;
@@ -410,7 +416,7 @@ public partial class ComoLlegarController : MonoBehaviour
             : $"<b>{Seguro(seleccionado.nombre)}</b>\nBuscando tu ubicación…");
 
         pendiente = true;
-        if (inmediato && mapaListo && ubicacion.TieneOrigen) Recalcular(ubicacion.PosicionMarcador);
+        if (inmediato && ListoParaCalcular) Recalcular(ubicacion.PosicionMarcador);
     }
 
     // Tras una recarga de datos, cambia el lugar elegido por su versión nueva (o limpia si lo borraron)
@@ -479,7 +485,7 @@ public partial class ComoLlegarController : MonoBehaviour
             }
             return;
         }
-        if (!mapaListo || !ubicacion.TieneOrigen || seleccionado == null) return;
+        if (!ListoParaCalcular || seleccionado == null) return;
 
         Vector3 origen = ubicacion.PosicionMarcador;
         if (linea.positionCount > 0) ActualizarAncho();   // mantiene el ancho mínimo en pantalla al acercar/alejar
@@ -505,7 +511,7 @@ public partial class ComoLlegarController : MonoBehaviour
             }
 
             // Si el mapa se movió o cambió de zoom, basta con volver a proyectar la misma ruta
-            if (mapaCambiado || MapaSeMovio())
+            if (mapaListo && (mapaCambiado || MapaSeMovio()))
             {
                 Proyectar(origen);
                 return;
@@ -551,7 +557,7 @@ public partial class ComoLlegarController : MonoBehaviour
         UltimaRuta = ruta;
         trazoGeo = suavizarRuta ? Suavizar(ruta.puntos) : ruta.puntos;
 
-        Proyectar(origenMundo);
+        if (mapaListo) Proyectar(origenMundo);
 
         // Se avisa en consola solo cuando cambia el motivo
         string motivo = ruta.porCaminos ? null : ruta.motivoRecta;

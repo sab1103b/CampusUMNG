@@ -65,7 +65,6 @@ public class RedCaminos : MonoBehaviour
     private const double MetrosPorGradoLat = 111320.0;
 
     private bool mapaListo;
-    private bool hayDatosNuevos;
 
     public int Cantidad => nodos.Count;
     public bool Lista => geo.Count > 0;
@@ -106,22 +105,15 @@ public class RedCaminos : MonoBehaviour
     private void AlIniciarMapa()
     {
         mapaListo = true;
-        if (cargarDesdeBaseDatos) IntentarConstruir();
+        if (cargarDesdeBaseDatos) ReubicarNodos();
         else Reconstruir();   // modo escena: convierte los nodos dibujados a lat/lon
     }
 
     private void AlCargarRed()
     {
-        hayDatosNuevos = true;
-        IntentarConstruir();
-    }
-
-    // Espera a que estén listos los dos: el mapa y los datos de la base
-    private void IntentarConstruir()
-    {
-        if (!mapaListo || !hayDatosNuevos || servicio.Red == null) return;
-        hayDatosNuevos = false;
-        ConstruirDesdeDatos(servicio.Red);
+        // La red local ya tiene coordenadas geográficas. El plano puede usarla
+        // mientras Mapbox inicia. ReubicarNodos espera la proyección 3D.
+        if (servicio.Red != null) ConstruirDesdeDatos(servicio.Red);
     }
 
     // ==================================================================

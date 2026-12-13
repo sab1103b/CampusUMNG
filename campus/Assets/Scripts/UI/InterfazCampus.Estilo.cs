@@ -30,7 +30,7 @@ public partial class InterfazCampus
     private const string EscenaTituloApp = "Campus Conecta";          // título del menú (texto)
     private const string EscenaLemaViejo1 = "mas cerca";              // lema del diseño sin tildes (texto)
     private const string EscenaLemaViejo2 = "Encuentra tu lugar";
-    private const string LemaMenu = "Tu campus, más cerca. Encuentra tu lugar en Cajicá.";
+    private const string LemaMenu = "Explora el Campus Cajicá y la sede Calle 100.";
     private const string EscenaClimaTemperatura = "VariableClima";    // textos del ClimaController
     private const string EscenaClimaDescripcion = "ZOnadrecha";
 
