@@ -10,7 +10,7 @@ public sealed partial class PlanoSede
     {
         m.Clear();
         if (escala <= 0) return;
-        if (volumen) DibujarBloques(m);
+        if (mapa3D != null) ProyectarPantalla();
         if (calle == null)
         {
             foreach (var tramo in caminos)
@@ -39,7 +39,7 @@ public sealed partial class PlanoSede
         {
             foreach (var tramo in caminos)
                 Linea(m, Proyectar(tramo.a), Proyectar(tramo.b), 4, UIRapida.ConAlfa(Color.white, 0.75f));
-            foreach (var p in nodos.Values) Marca(m, Proyectar(p), 8, PuntoCamino);
+            foreach (var p in nodos.Values) Marca(m, Proyectar(p), mapa3D == null ? 8 : 6, PuntoCamino);
         }
 
         if (ruta.Count > 1)
@@ -63,46 +63,9 @@ public sealed partial class PlanoSede
         }
     }
 
-    // Volumetría esquemática trazada sobre el plano de Calle 100. El alto es
-    // ilustrativo, en unidades del dibujo. No se usa para estimar recorridos.
-    private void DibujarBloques(VertexHelper m)
-    {
-        Bloque(m, 96, 57, 192, 135, 24, "#788ed0");
-        Bloque(m, 96, 135, 192, 154, 14, "#f35d5c");
-        Bloque(m, 298, 81, 333, 102, 20, "#e96168");
-        Bloque(m, 332, 60, 441, 125, 26, "#e96168");
-        Bloque(m, 298, 111, 333, 137, 20, "#e96168");
-        Bloque(m, 333, 168, 440, 231, 24, "#4fc0ed");
-        Bloque(m, 297, 137, 333, 249, 24, "#4fc0ed");
-        Bloque(m, 442, 68, 495, 274, 32, "#4abd88");
-        Bloque(m, 77, 230, 136, 288, 12, "#ff8953");
-        Bloque(m, 297, 250, 333, 316, 20, "#f4de54");
-        Bloque(m, 332, 278, 441, 337, 20, "#f4de54");
-        Bloque(m, 464, 278, 530, 319, 18, "#e656aa");
-        Bloque(m, 445, 309, 498, 345, 15, "#e656aa");
-        Bloque(m, 615, 281, 642, 333, 12, "#40cfcf");
-        Bloque(m, 264, 317, 332, 387, 20, "#ffb649");
-        Bloque(m, 286, 388, 369, 444, 16, "#ac52c9");
-        Bloque(m, 669, 247, 701, 276, 12, "#5652d9");
-        Bloque(m, 663, 280, 696, 372, 12, "#8782be");
-    }
-
-    private void Bloque(VertexHelper m, float x1, float y1, float x2, float y2, float h, string tono)
-    {
-        Vector2 a = new Vector2(x1, calle.alto - y1);
-        Vector2 b = new Vector2(x2, a.y);
-        Vector2 c = new Vector2(x2, calle.alto - y2);
-        Vector2 d = new Vector2(x1, c.y);
-        Color techo = UIRapida.Hex(tono);
-        Color lateral = techo * new Color(0.59f, 0.59f, 0.59f, 1);
-        Color frente = techo * new Color(0.78f, 0.78f, 0.78f, 1);
-        Cara(m, Proyectar(b), Proyectar(b, h), Proyectar(c, h), Proyectar(c), lateral);
-        Cara(m, Proyectar(d), Proyectar(d, h), Proyectar(c, h), Proyectar(c), frente);
-        Cara(m, Proyectar(a, h), Proyectar(b, h), Proyectar(c, h), Proyectar(d, h), techo);
-    }
-
     private static void Linea(VertexHelper m, Vector2 a, Vector2 b, float ancho, Color tono)
     {
+        if (a == Oculto || b == Oculto) return;
         Vector2 n = Vector2.Perpendicular((b - a).normalized) * (ancho * 0.5f);
         Cara(m, a - n, a + n, b + n, b - n, tono);
     }
@@ -126,6 +89,7 @@ public sealed partial class PlanoSede
 
     private static void Disco(VertexHelper m, Vector2 p, float radio, Color tono)
     {
+        if (p == Oculto) return;
         const int lados = 12;
         int inicio = m.currentVertCount;
         m.AddVert(p, tono, Vector2.zero);

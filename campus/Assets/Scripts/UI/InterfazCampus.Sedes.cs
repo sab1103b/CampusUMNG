@@ -21,7 +21,11 @@ public partial class InterfazCampus
     private Vector2 ultimoTamanoMapa;
     private bool barraAnterior;
 
-    private void PrepararSedes()
+    private MapaCalle100 mapaCalle;
+    private RectTransform fondoCabecera;
+    private TMP_Text creditosCalle;
+
+    private void PrepararSedes(Mapbox.Unity.Map.AbstractMap mapa)
     {
         if (controlesCampus == null || lugares == null || comoLlegar == null) return;
         Transform raiz = controlesCampus.parent;
@@ -42,6 +46,7 @@ public partial class InterfazCampus
         panelCalle = UIRapida.Panel("SedeCalle100", raiz, UIRapida.FondoCampo).rectTransform;
         UIRapida.Estirar(panelCalle);
         PrepararCalle();
+        if (planoCalle != null) mapaCalle = new MapaCalle100(mapa, camaraControles, ubicacion, planoCalle);
 
         var fondo = UIRapida.Panel("SedeYVista", raiz, UIRapida.SuperficieOpaca);
         UIRapida.Redondear(fondo);
@@ -117,6 +122,23 @@ public partial class InterfazCampus
         planoCalle = CrearPlano(marcoCalle);
         planoCalle.ConfigurarCalle(redCalle, baseMapa, ElegirNodoCalle);
         CrearZoom(marcoCalle, planoCalle, false);
+
+        // Dejar libre la ventana central para los gestos nativos de CamaraMapa.
+        fondoCabecera = UIRapida.Panel("FondoCabecera", panelCalle, UIRapida.FondoCampo).rectTransform;
+        UIRapida.Anclar(fondoCabecera, Vector2.up, Vector2.one, Vector2.up, Vector2.zero, Vector2.zero);
+        var pie = UIRapida.Panel("FondoControles", panelCalle, UIRapida.FondoCampo).rectTransform;
+        UIRapida.Anclar(pie, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero, new Vector2(0, AltoSelector));
+        var controles = marcoCalle.Find("ControlesPlano");
+        var fondoZoom = UIRapida.Panel("FondoZoom", marcoCalle, UIRapida.FondoCampo).rectTransform;
+        UIRapida.Anclar(fondoZoom, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero, new Vector2(0, AltoSelector));
+        controles.SetAsLastSibling();
+        creditosCalle = UIRapida.Texto(controles, "Cartografia", "", UIRapida.TamMinimo,
+            UIRapida.Oscuro, null, false, TextAlignmentOptions.Center);
+        UIRapida.Anclar(creditosCalle.rectTransform, new Vector2(0.34f, 0), new Vector2(0.70f, 1),
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        creditosCalle.raycastTarget = true;
+        creditosCalle.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+            Application.OpenURL("https://www.openstreetmap.org/copyright"));
 
         var titulo = UIRapida.Panel("Cabecera", panelCalle, UIRapida.Verde);
         UIRapida.Anclar(titulo.rectTransform, Vector2.up, Vector2.one, Vector2.up,
@@ -230,11 +252,19 @@ public partial class InterfazCampus
         UIRapida.MarcarSeleccion(opcionCalle, enCalle100);
         UIRapida.MarcarSeleccion(opcionPlano, !vista3D);
         UIRapida.MarcarSeleccion(opcion3D, vista3D);
+        if (!enCalle100) mapaCalle?.Salir();
+        else if (!vista3D) planoCalle.MostrarMapa(null); // conservar los mosaicos entre vistas
         panelCalle.gameObject.SetActive(enCalle100);
         fondoPlano.gameObject.SetActive(!enCalle100 && !vista3D);
         marcoCampus.gameObject.SetActive(!enCalle100 && !vista3D);
         controlesCampus.gameObject.SetActive(!enCalle100 && vista3D);
-        if (enCalle100) planoCalle.MostrarVolumen(vista3D);
+        if (enCalle100)
+        {
+            panelCalle.GetComponent<Image>().enabled = !vista3D;
+            marcoCalle.GetComponent<Image>().enabled = !vista3D;
+            creditosCalle.gameObject.SetActive(vista3D);
+            if (vista3D) mapaCalle.Entrar();
+        }
         else if (vista3D) camaraControles.Ver3D();
         else camaraControles.Ver2D();
         ajustarSedes = true;
@@ -244,6 +274,12 @@ public partial class InterfazCampus
     private void LateUpdate()
     {
         if (selectorSedes == null || !selectorSedes.gameObject.activeInHierarchy) return;
+        if (enCalle100 && vista3D)
+        {
+            if (!mapaCalle.Activo) { mapaCalle.Entrar(); ajustarSedes = true; }
+            string fuente = mapaCalle.EnLinea ? "© Mapbox\n© OpenStreetMap" : "3D local\n© OpenStreetMap";
+            if (creditosCalle.text != fuente) creditosCalle.text = fuente;
+        }
         bool esperando = !enCalle100 && vista3D && ubicacion != null && !ubicacion.MapaListo;
         if (avisoMapa3D.gameObject.activeSelf != esperando) avisoMapa3D.gameObject.SetActive(esperando);
         var raiz = (RectTransform)selectorSedes.parent;
@@ -267,10 +303,12 @@ public partial class InterfazCampus
         UIRapida.Estirar(marcoCampus, 0, margenInferior, 0, tope);
         if (marcoCalle != null)
         {
+            fondoCabecera.sizeDelta = new Vector2(0, tope);
             float fila = margenSuperior - AltoSelector;
             accesosCalle.anchoredPosition = new Vector2(0, -fila);
             indicacionCalle.rectTransform.sizeDelta = new Vector2(-2 * UIRapida.Margen, fila - UIRapida.AltoBarraSuperior);
             UIRapida.Estirar(marcoCalle, 0, AltoSelector, 0, tope);
+            mapaCalle.AjustarMarco();
         }
     }
 }

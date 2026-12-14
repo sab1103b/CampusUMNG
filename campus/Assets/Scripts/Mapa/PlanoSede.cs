@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>Plano táctil con coordenadas locales. La cámara del plano es independiente por sede.</summary>
+[DefaultExecutionOrder(200)]
 public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerClickHandler,
     IPointerDownHandler, IPointerUpHandler, IScrollHandler
 {
@@ -32,11 +33,14 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
     private Vector2 centro, dimensiones, foco;
     private float zoom = 1f;
     private float escala;
-    private Quaternion rotacion = Quaternion.identity;
-    private bool volumen;
     private Vector2 tamAnterior;
-    private const float Inclinacion = 46f;
-    private const float Giro = -18f;
+    private MapaCalle100 mapa3D;
+    internal bool EnMapa3D => mapa3D != null;
+    private readonly DetectorToque toque = new DetectorToque();
+    private readonly Dictionary<Vector2, Vector3> mundo = new Dictionary<Vector2, Vector3>();
+    private readonly Dictionary<Vector2, Vector2> pantalla = new Dictionary<Vector2, Vector2>();
+    private int poseAnterior = -1;
+    private static readonly Vector2 Oculto = new Vector2(-100000, -100000);
 
     public void ConfigurarCampus(LugaresService servicio, ComoLlegarController controlador,
                                  UbicacionController ubicacion, Action<LugaresService.Lugar> alElegir)
@@ -66,11 +70,35 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
 
     private Vector2 Pixel(RedPlano.Punto p) => new Vector2(p.x, calle.alto - p.y);
 
-    public void MostrarVolumen(bool activo)
+    internal void MostrarMapa(MapaCalle100 mapa)
     {
-        volumen = activo;
-        rotacion = activo ? Quaternion.Euler(Inclinacion, 0, Giro) : Quaternion.identity;
-        ActualizarVista();
+        mapa3D = mapa;
+        suelo.gameObject.SetActive(mapa == null);
+        raycastTarget = mapa == null;
+        dedos.Clear();
+        toque.Reiniciar();
+        if (mapa != null) ProyectarRed();
+        else ActualizarVista();
+    }
+
+    internal void ProyectarRed()
+    {
+        mundo.Clear();
+        foreach (var p in nodos.Values) mundo[p] = mapa3D.Posicion(p.x, calle.alto - p.y);
+        poseAnterior = -1;
+        SetVerticesDirty();
+    }
+
+    private void ProyectarPantalla()
+    {
+        poseAnterior = CamaraMapa.VersionPose;
+        foreach (var par in mundo)
+        {
+            Vector3 pixel = mapa3D.Camara.WorldToScreenPoint(par.Value);
+            pantalla[par.Key] = pixel.z > mapa3D.Camara.nearClipPlane &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, pixel, null, out var local)
+                ? local : Oculto;
+        }
     }
 
     public void Trazar(int inicio, int fin, List<int> pasos)
@@ -79,7 +107,7 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         destino = fin < 0 ? (Vector2?)null : nodos[fin];
         ruta.Clear();
         foreach (int i in pasos) ruta.Add(nodos[i]);
-        if (fin >= 0) Encuadrar();
+        if (fin >= 0 && mapa3D == null) Encuadrar();
         SetVerticesDirty();
     }
 
@@ -130,6 +158,17 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
 
     private void LateUpdate()
     {
+        if (mapa3D != null)
+        {
+            if (poseAnterior != CamaraMapa.VersionPose) SetVerticesDirty();
+            if (toque.Actualizar(out var pixel) &&
+                RectTransformUtility.RectangleContainsScreenPoint(rectTransform, pixel) &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, pixel, null, out var punto))
+            {
+                ProyectarPantalla();
+                ElegirPunto(punto, null);
+            }
+        }
         if (datos != null) ActualizarCampus();
         if (tamAnterior != rectTransform.rect.size) ActualizarVista();
     }
@@ -170,6 +209,7 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
 
     public void Encuadrar()
     {
+        if (mapa3D != null) { mapa3D.Encuadrar(); return; }
         seguirOrigen = false;
         zoom = 1;
         foco = centro;
@@ -198,37 +238,19 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         ActualizarVista();
     }
 
-    private Vector2 Proyectar(Vector2 p, float altura = 0)
-    {
-        Vector2 d = p - foco;
-        return (Vector2)(rotacion * new Vector3(d.x, d.y, -altura)) * escala;
-    }
-
-    private Vector2 DesproyectarDelta(Vector2 d)
-    {
-        if (volumen) d.y /= Mathf.Cos(Inclinacion * Mathf.Deg2Rad);
-        return Quaternion.Euler(0, 0, volumen ? -Giro : 0) * (d / escala);
-    }
+    private Vector2 Proyectar(Vector2 p) => mapa3D == null ? (p - foco) * escala : pantalla[p];
 
     private void ActualizarVista()
     {
         tamAnterior = rectTransform.rect.size;
         if (tamAnterior.x <= 0 || tamAnterior.y <= 0 || dimensiones.x <= 0) return;
-        Vector3 ejeX = rotacion * Vector3.right * dimensiones.x;
-        Vector3 ejeY = rotacion * Vector3.up * dimensiones.y;
-        float ancho = Mathf.Abs(ejeX.x) + Mathf.Abs(ejeY.x);
-        float alto = Mathf.Abs(ejeX.y) + Mathf.Abs(ejeY.y);
-        escala = zoom * 0.91f * Mathf.Min(tamAnterior.x / ancho, tamAnterior.y / alto);
+        escala = zoom * 0.91f * Mathf.Min(tamAnterior.x / dimensiones.x, tamAnterior.y / dimensiones.y);
         Vector2 margen = dimensiones * 0.5f;
         foco = Vector2.Min(centro + margen, Vector2.Max(centro - margen, foco));
         if (suelo != null)
         {
-            // La imagen queda coplanaria con el canvas aun con mucho zoom.
-            // Giro en Z seguido de compresión vertical = proyección del suelo.
-            suelo.transform.parent.localScale = new Vector3(1, volumen ? Mathf.Cos(Inclinacion * Mathf.Deg2Rad) : 1, 1);
-            suelo.rectTransform.localRotation = Quaternion.Euler(0, 0, volumen ? Giro : 0);
             suelo.rectTransform.sizeDelta = dimensiones * escala;
-            suelo.rectTransform.anchoredPosition = suelo.rectTransform.localRotation * ((centro - foco) * escala);
+            suelo.rectTransform.anchoredPosition = (centro - foco) * escala;
         }
         ColocarNombres();
         SetVerticesDirty();
@@ -257,13 +279,17 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         }
     }
 
-    public void Acercar(float factor) => CambiarZoom(factor, Vector2.zero);
+    public void Acercar(float factor)
+    {
+        if (mapa3D != null) mapa3D.Acercar(factor);
+        else CambiarZoom(factor, Vector2.zero);
+    }
 
     private void CambiarZoom(float factor, Vector2 ancla)
     {
         if (escala <= 0) return;
         float nuevo = Mathf.Clamp(zoom * factor, 0.85f, 10f);
-        foco += DesproyectarDelta(ancla) * (1f - zoom / nuevo);
+        foco += (ancla / escala) * (1f - zoom / nuevo);
         zoom = nuevo;
         ActualizarVista();
     }
@@ -306,14 +332,18 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
             return;
         }
         seguirOrigen = false;
-        foco -= DesproyectarDelta(ahora - antes);
+        foco -= (ahora - antes) / escala;
         ActualizarVista();
     }
 
     public void OnPointerClick(PointerEventData e)
     {
         if (pellizco || e.dragging || escala <= 0 || e.button != PointerEventData.InputButton.Left) return;
-        Vector2 p = Posicion(e);
+        if (mapa3D == null) ElegirPunto(Posicion(e), e);
+    }
+
+    private void ElegirPunto(Vector2 p, PointerEventData e)
+    {
         int indice = -1;
         float radio = UIRapida.ToqueMinimo / 2;
         int cantidad = calle != null ? calle.nodos.Length : lugares.Count;

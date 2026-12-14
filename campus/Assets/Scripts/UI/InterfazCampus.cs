@@ -135,6 +135,7 @@ public partial class InterfazCampus : MonoBehaviour
     // abrir una cierra las demás (así nunca se sobreponen).
     private enum Capa { Ninguna, Resultados, Ficha, MenuPerfil }
 
+    private Mapbox.Unity.Map.AbstractMap mapaCampus;
     private ModelosMapa modelosMapa;
     private FormularioLugarMapa formularioMapa;
     private Button btnModificarMapa;
@@ -153,7 +154,7 @@ public partial class InterfazCampus : MonoBehaviour
         AsegurarCamaraEnPantalla();
 
         // Estilo del mapa (zonas verdes, edificios low-poly): antes de que el mapa cargue
-        Mapbox.Unity.Map.AbstractMap mapaCampus = FindFirstObjectByType<Mapbox.Unity.Map.AbstractMap>();
+        mapaCampus = FindFirstObjectByType<Mapbox.Unity.Map.AbstractMap>();
         if (FindFirstObjectByType<EstiloMapa>() == null && mapaCampus != null)
             mapaCampus.gameObject.AddComponent<EstiloMapa>().Configurar(mapaCampus);
 
@@ -264,7 +265,7 @@ public partial class InterfazCampus : MonoBehaviour
             comoLlegar.FichaAbierta = EstaFichaAbierta;   // para no avisar de un destino que ya nadie mira
         }
 
-        PrepararSedes();
+        PrepararSedes(mapaCampus);
         PrepararPantallaMovil();
         ActualizarMenu();
         AplicarFuentesEscena();   // al final: después de estilizar y de corregir los textos
@@ -273,6 +274,7 @@ public partial class InterfazCampus : MonoBehaviour
     // Las corrutinas se detienen al desactivar el objeto: se liberan los botones y las banderas
     private void OnDisable()
     {
+        mapaCalle?.Salir();
         generacionAcceso++;   // los callbacks de login/registro pendientes se ignoran al llegar
         if (accesoEnCurso)
         {
@@ -293,6 +295,7 @@ public partial class InterfazCampus : MonoBehaviour
 
     private void OnDestroy()
     {
+        mapaCalle?.Liberar();
         if (ui != null)
         {
             ui.QuitarManejadorAtras(AtrasEnCapas);
@@ -497,6 +500,7 @@ public partial class InterfazCampus : MonoBehaviour
 
     private void Update()
     {
+        mapaCalle?.Actualizar();
         // El aviso lo muestra y oculta el UIManager (con animación); aquí solo se ubica (evento AvisoMostrado)
 
         // La barra de ruta se ve mientras hay ruta y el mapa está despejado (sin otra capa encima)
@@ -605,7 +609,8 @@ public partial class InterfazCampus : MonoBehaviour
         // Fuera del mapa la ruta se pausa (sin línea ni pin en el editor/formulario, pantalla con apagado normal)
         bool enMapa = pantalla == PUsuario || pantalla == PFicha;
         if (comoLlegar != null) comoLlegar.Pausar(!enMapa || enCalle100);
-        if (enMapa) ajustarSedes = true;
+        if (!enMapa) mapaCalle?.Salir();
+        else ajustarSedes = true;
 
         // Al salir del mapa no queda nada abierto para la próxima vez
         if (!enMapa)

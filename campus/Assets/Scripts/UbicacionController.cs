@@ -132,6 +132,22 @@ public partial class UbicacionController : MonoBehaviour
     public Vector3 PosicionMarcador => marcador.position;
     public Transform Marcador => marcador;
     public bool MapaListo => mapaListo;
+
+    private bool marcadorOculto, marcadorEstabaActivo;
+
+    // Los datos GPS siguen actualizándose. El punto fijo y el halo pertenecen a Cajicá.
+    public void MostrarMarcadorCampus(bool mostrar)
+    {
+        if (marcadorOculto == !mostrar) return;
+        marcadorOculto = !mostrar;
+        if (!mostrar)
+        {
+            marcadorEstabaActivo = marcador != null && marcador.gameObject.activeSelf;
+            if (halo != null) halo.gameObject.SetActive(false);
+        }
+        if (marcador != null) marcador.gameObject.SetActive(mostrar && marcadorEstabaActivo);
+        if (mostrar) primerFix = true;
+    }
     /// <summary>Precisión horizontal del último dato real del GPS en metros (0 si es simulada o aproximada).</summary>
     public float PrecisionM => estado == Estado.Real ? precisionActualM : 0f;
 
@@ -490,7 +506,7 @@ public partial class UbicacionController : MonoBehaviour
         if (sinDatoAhora) precisionM = precisionActualM;
         ActualizarTextoEstado(simulada, precisionM, sinDatoAhora && precisionM <= 0f);
 
-        if (!mapaListo) return;
+        if (!mapaListo || marcadorOculto) return;
 
         // Latitud/longitud -> posición dentro del mundo de Unity
         Vector3 destino = mapa.GeoToWorldPosition(mostrada, false);

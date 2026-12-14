@@ -453,7 +453,7 @@ public class CamaraMapa : MonoBehaviour
         viajando = false;    // y se cancela un viaje suave en curso (IrA / Encuadrar)
         UltimaInteraccion = Time.unscaledTime;
 
-        float unidadesPorPixel = 2f * altura * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
+        float unidadesPorPixel = 2f * altura * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, cam.pixelHeight);
 
         // Se arrastra según hacia dónde mira la cámara (en 3D está girada).
         // Inclinada, cada píxel vertical cubre más suelo: se compensa con el seno de la inclinación.
@@ -466,9 +466,91 @@ public class CamaraMapa : MonoBehaviour
               + adelante * (deltaPixeles.y * unidadesPorPixel * factorVertical);
     }
 
+    // La cámara es la misma en ambas sedes. Nunca se interpola entre ciudades.
+    private bool enCalle, seguirCampus, perspectivaCampus;
+    private Vector3 focoCampus, centroCalle;
+    private float alturaCampus, escalaCalle;
+    private Rect marcoCampus;
+    private Vector3 desplazamientoCalle;
+    private float distanciaCalle;
+
+    public void EntrarCalle(Vector3 centro, float escala)
+    {
+        if (enCalle) return;
+        enCalle = true;
+        focoCampus = viajando ? focoObjetivo : foco;
+        alturaCampus = alturaObjetivo;
+        seguirCampus = siguiendo;
+        perspectivaCampus = es3D;
+        marcoCampus = cam.rect;
+        DejarDeSeguir();
+        Ver3D();
+        inclinacion = inclinacion3D;
+        giro = giro3D;
+        centroCalle = centro;
+        escalaCalle = escala;
+        foco = centro + desplazamientoCalle * escala;
+        if (distanciaCalle > 0)
+            altura = alturaObjetivo = Mathf.Clamp(distanciaCalle * escala, alturaMin, alturaMax);
+        else EncuadrarCalle();
+        Despertar();
+    }
+
+    public void AjustarMarcoCalle(Rect marco)
+    {
+        if (!enCalle) return;
+        cam.rect = marco;
+        if (distanciaCalle == 0) EncuadrarCalle();
+    }
+
+    public void EncuadrarCalle()
+    {
+        if (!enCalle) return;
+        DejarDeSeguir();
+        foco = centroCalle;
+        // El predio mide aproximadamente 185 x 160 m y está girado 26°.
+        float aspecto = Mathf.Max(0.1f, cam.pixelWidth / (float)Mathf.Max(1, cam.pixelHeight));
+        float tangente = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float distancia = 65f + Mathf.Max(123f / aspecto, 96f) / Mathf.Max(tangente, 0.1f);
+        altura = alturaObjetivo = Mathf.Clamp(distancia * escalaCalle, alturaMin, alturaMax);
+        Despertar();
+    }
+
+    public void TrasladarCalle(Vector3 centro, float escala)
+    {
+        float factor = escala / escalaCalle;
+        foco = centro + (foco - centroCalle) * factor;
+        altura = Mathf.Clamp(altura * factor, alturaMin, alturaMax);
+        alturaObjetivo = Mathf.Clamp(alturaObjetivo * factor, alturaMin, alturaMax);
+        centroCalle = centro;
+        escalaCalle = escala;
+        Despertar();
+    }
+
+    public void SalirCalle()
+    {
+        if (!enCalle) return;
+        enCalle = false;
+        desplazamientoCalle = (foco - centroCalle) / escalaCalle;
+        distanciaCalle = alturaObjetivo / escalaCalle;
+        cam.rect = marcoCampus;
+        PonerPerspectiva(perspectivaCampus);
+        foco = focoCampus;
+        altura = alturaObjetivo = alturaCampus;
+        siguiendo = seguirCampus;
+        viajando = false;
+        unidadesPorMetroCache = -1;
+        Despertar();
+    }
+
     // No deja que la cámara se vaya fuera del mapa cargado
     private void LimitarFoco(ref Vector3 punto)
     {
+        if (enCalle)
+        {
+            punto = centroCalle + Vector3.ClampMagnitude(punto - centroCalle, 135f * escalaCalle);
+            return;
+        }
         if (mapa == null || !mapaListo || radioMaximoM <= 0f) return;
 
         Vector3 centro = mapa.transform.position;
