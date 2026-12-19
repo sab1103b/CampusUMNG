@@ -1,0 +1,158 @@
+# Campus Conecta
+
+Campus Conecta ayuda a estudiantes, docentes y visitantes de la Universidad Militar Nueva Granada a encontrar edificios y servicios y a planear recorridos a pie en **Cajicá y Calle 100**. Desde el mapa se puede cambiar de sede o alternar entre la vista 3D y el plano simplificado con un toque por selector.
+
+**Para probar el mapa en un PC**, abre la carpeta `campus` en Unity **6000.3.12f1**, carga `Assets/Scenes/Cambios-Fabian.unity` y pulsa **Play**. El modo usuario funciona sin iniciar sesión. Para esta prueba puedes dejar apagado el servidor. Algunos recursos de mapas y la primera descarga de paquetes requieren internet.
+
+[Instalación](#1-preparar-el-proyecto-en-windows) · [Unity](#2-ejecutar-en-unity) · [Eventos](#3-probar-eventos-sin-servidor) · [Android](#4-ejecutar-en-android) · [Sincronización sin dominio](#5-compartir-los-datos-sin-dominio) · [Pruebas](#estado-de-las-pruebas) · [Ayuda](#solución-de-problemas)
+
+## Alcance de la versión piloto
+
+| Versión | Funciones | Cómo reconocerla |
+| --- | --- | --- |
+| Base multisede | Mapas, selección de sede y vista, rutas y administración local de Cajicá | Incluye `campus/Assets/Scenes/Cambios-Fabian.unity`. |
+| Fase 1 · UMNG Path | GPS de Calle 100, directorio, recomendaciones, asistente local Patroclo, agenda, recordatorios, perfil y favoritos | Incluye `campus/Assets/Scripts/Path/VerificacionPath.cs`. |
+| Fase 2 · Sincronización | Publicación de ambas sedes, control de versiones, estadísticas opcionales y servidor FastAPI con SQLite o PostgreSQL | Incluye `Iniciar-Campus.cmd` y `backend/sincronizacion.py`. |
+
+> Si solo tienes la base multisede, puedes probar los mapas. Para seguir las secciones de eventos y sincronización, comprueba primero que tu copia contenga los archivos de ambas fases.
+
+## 1. Preparar el proyecto en Windows
+
+1. En GitHub Desktop, clona [CampusUMNG](https://github.com/sab1103b/CampusUMNG) o abre tu copia y selecciona la rama **Fabian-experimental**. Guarda tus cambios pendientes antes de usar **Fetch origin** y **Pull origin**.
+2. En **Repository → Show in Explorer**, comprueba que `campus` y `backend` estén al mismo nivel. Esa carpeta es la raíz del repositorio. El proyecto de Unity se encuentra dentro de `campus`.
+3. Si tienes el paquete de actualización de las fases 1 y 2, aplícalo solo si la copia todavía no contiene esos cambios. Cierra Unity, descomprime el ZIP en una carpeta temporal y copia su contenido a la raíz. Combina las carpetas y revisa los archivos modificados en GitHub Desktop. El paquete incluye UMNG Path y está preparado sobre `7dae84b`. Evita crear `campus/campus`.
+4. Con la fase 2 instalada, deja la configuración inicial en `campus/Assets/Resources/Sedes/AgendaPath.json` para probar en un único dispositivo.
+
+```json
+{"url":"","estadisticas":false}
+```
+
+Esta actualización conserva las escenas y la base de datos del proyecto original. Si ya configuraste el servidor desde el panel de administración, la preferencia guardada en el equipo tiene prioridad. Para volver al modo local consulta el paso 5.
+
+## 2. Ejecutar en Unity
+
+1. Instala **Unity 6000.3.12f1** desde Unity Hub. Para compilar en Android, incluye **Android Build Support**, **Android SDK & NDK Tools** y **OpenJDK**.
+2. En Unity Hub, agrega un proyecto desde disco y selecciona **CampusUMNG/campus**, la carpeta que contiene `Assets`, `Packages` y `ProjectSettings`.
+3. Abre el proyecto con conexión a internet para que termine de importar los paquetes. La integración usa **Mobile Notifications 2.5.0**. Conserva la conexión para los recursos de mapa que se descargan en línea.
+4. En la ventana **Project**, abre **Assets → Scenes → Cambios-Fabian.unity**. Con UMNG Path instalado, ejecuta **Campus → Verificar UMNG Path** y revisa la consola.
+5. Pulsa **Play** y entra como usuario. Selecciona Calle 100, marca un origen y un destino y alterna entre la vista 3D y la simplificada. Comprueba que se mantenga el recorrido. Prueba también el selector de Cajicá.
+
+### Simular la ubicación en el PC
+
+En el Inspector del componente `UbicacionController`, activa **Usar Simulacion En Editor** antes de pulsar Play. Para Calle 100 con UMNG Path, prueba `4.68306` en **Lat Simulada** y `-74.04194` en **Lon Simulada**. Para Cajicá puedes probar `4.9431` y `-74.0156`. Selecciona la sede correspondiente. La simulación sirve para revisar el flujo. La precisión de Calle 100 aún requiere validación en el predio.
+
+## 3. Probar eventos sin servidor
+
+_Requiere la fase 1. Si solo estás probando el mapa, puedes pasar a la sección de Android._
+
+La agenda comienza vacía. En modo local, cada instalación conserva sus propios datos. Un evento creado en el Editor se queda en el PC.
+
+**Primer acceso de administrador.** Unity usa SQLite para las cuentas y los lugares de Cajicá. Para el modo local puedes dejar apagados PostgreSQL y la API de la carpeta `backend`. Si aún no tienes una cuenta en este dispositivo, entra en **Modo administrador → Registro** y usa un código de registro disponible del proyecto, tu nombre de usuario y tu llave. La clave del servidor del paso 5 se pide por separado al publicar cambios o consultar el ranking central. Puedes explorar el mapa en modo usuario sin registrarte.
+
+1. En el dispositivo donde harás la prueba, entra con la cuenta de administración del proyecto y abre **Gestión de lugares → Mapas y eventos**.
+2. Crea un evento en la sede elegida, vincúlalo a un lugar y programa su inicio para dentro de 17 minutos, en hora de Bogotá.
+3. Vuelve al modo usuario, abre **Eventos** en esa misma sede y activa el recordatorio. En Android, acepta el permiso de notificaciones.
+4. El aviso se programa 15 minutos antes del inicio. Para esta prueba debería aparecer en unos dos minutos, sujeto a la programación de Android. Si deniegas el permiso, mantén la app abierta para ver el aviso interno.
+
+## 4. Ejecutar en Android
+
+1. Conecta el teléfono por USB, habilita la depuración USB y acepta la autorización del PC.
+2. En Unity, abre **File → Build Profiles**. Selecciona el perfil Android o créalo con **Add Build Profile → Android**. Actívalo con **Switch Profile** si corresponde.
+3. Revisa **Scene List**. La configuración original arranca en `Copia-Santiago.unity`. Para probar la misma escena del Editor, agrega `Cambios-Fabian.unity` y colócala como primera escena habilitada en el perfil de prueba. Abrir una escena en el Editor por sí solo no cambia la escena de inicio del APK.
+4. Para instalar un APK directamente, deja desactivados **Export Project** y **Build App Bundle**. Elige el teléfono en **Run Device** y pulsa **Build And Run**.
+5. En el teléfono, activa la ubicación y concede el permiso de ubicación precisa. En la sede, prueba **Mi ubicación**. Si estás fuera del predio o la señal es insuficiente, elige el origen manualmente.
+
+**Aquí termina la instalación para una demostración en un solo dispositivo.**
+
+## 5. Compartir los datos sin dominio
+
+Para compartir datos con la fase 2 necesitas el PC encendido, conexión a internet, Python 3.10 o posterior con el comando `py` y una cuenta local de administrador para configurar cada equipo. Si tu equipo de pruebas ya tiene la URL dentro del APK, los usuarios pueden consultar sin registrarse.
+
+### Iniciar el servidor en Windows
+
+1. Cierra cualquier servidor anterior que esté usando el puerto 8731. Abre **Iniciar-Campus.cmd** con doble clic desde la raíz. La primera vez instala dependencias en `%LOCALAPPDATA%\CampusConecta\entorno`. No usa la carpeta antigua `backend/venv`.
+2. Cuando se solicite una clave, presiona Enter para generar una temporal o introduce una clave de publicación de 24 a 256 caracteres ASCII. No uses una contraseña personal. Si generas una temporal, guárdala para la prueba y evita mostrar la consola durante la demostración. Esta clave permite publicar cambios y leer estadísticas.
+3. Deja la consola abierta y visita [el estado local](http://127.0.0.1:8731/estado). En una instalación nueva se espera `"publicacion":true`, Cajicá en versión 1 y el catálogo de agenda en 0.
+4. La primera ejecución lee en modo de solo lectura las tablas públicas de `campus/Assets/StreamingAssets/campus.db`. Los datos compartidos quedan en `%USERPROFILE%\CampusConecta\central.sqlite` entre reinicios. Si la central ya tiene una versión, el arranque no la reemplaza. **No ejecutes schema.sql para iniciar el piloto**. El archivo antiguo contiene instrucciones que eliminan tablas.
+
+### Abrir el túnel de prueba
+
+El catálogo puede ser leído por cualquiera que tenga la URL. Usa datos ficticios durante las pruebas. El servidor recibe estadísticas anónimas si habilitas su envío. No compartas la clave de publicación con los usuarios.
+
+Descarga [cloudflared para Windows](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), guarda el ejecutable como `cloudflared.exe` y abre PowerShell en su carpeta. Ejecuta el siguiente comando en una segunda ventana.
+
+```powershell
+.\cloudflared.exe tunnel --url http://127.0.0.1:8731
+```
+
+Copia la URL temporal que termina en `.trycloudflare.com` y añade `/catalogo` una sola vez. Un ejemplo de la forma que debe tener es `https://nombre-temporal.trycloudflare.com/catalogo`. Usa el nombre de tu terminal. Deja abiertas ambas ventanas.
+
+### Conectar la aplicación
+
+1. Entra en **Administración → Gestión de lugares → Mapas y eventos → Sincronización y estadísticas → Configurar conexión**.
+2. Introduce la URL completa terminada en `/catalogo`. Elige **Conectar solo el catálogo** o **Conectar catálogo y estadísticas**. Hazlo en cada dispositivo de prueba. La clave del servidor se introduce únicamente al publicar o consultar el ranking.
+3. En un equipo nuevo sin ediciones locales, descarga **Cajicá** antes de editar. Si ya hay agenda publicada, descarga también **Agenda y Calle 100**. La descarga manual reemplaza las ediciones locales de esa sección tras confirmar. Si ya tienes cambios propios, respáldalos y compáralos antes de confirmar.
+4. Si la agenda está en versión 0, elige el dispositivo que contiene la agenda a compartir y pulsa **Publicar** en **Agenda y Calle 100**. Puedes publicar el catálogo inicial aunque aún no haya eventos. Al crear un evento sobre un lugar nuevo de Cajicá, publica primero Cajicá. Para eliminar un lugar con eventos asociados, primero mueve o elimina esos eventos y publica la agenda.
+5. En un segundo teléfono entra en el mapa como usuario. Deja la aplicación en primer plano sin fichas abiertas. La app consulta el servidor cada 45 segundos aproximadamente. Los cambios de Cajicá esperan a que termine una ruta activa. El Editor protege su base maestra y exige descarga manual si el contenido difiere.
+6. Si el túnel cambia de URL, vuelve a **Configurar conexión** en cada equipo. No necesitas recompilar. Si prefieres distribuir una dirección predeterminada, actualiza el JSON antes de compilar. Guarda fuera del APK las credenciales y la clave del servidor.
+7. Para terminar, selecciona **Usar solo datos locales** en cada equipo y pulsa Ctrl+C en la ventana del túnel y después en el servidor. Se conserva la última copia descargada.
+
+### Prueba de aceptación con dos equipos
+
+| Prueba | Resultado esperado |
+| --- | --- |
+| Cambiar el horario de un lugar en Cajicá y publicar | Otro teléfono recibe el horario. Las cuentas y las búsquedas de los lugares conservados se mantienen. |
+| Cambiar un lugar de Calle 100 y crear un evento | La otra instalación muestra ambos después de actualizarse. |
+| Desconectar la red y consultar el directorio | La copia local sigue disponible. La descarga de mapas externos puede fallar. |
+| Editar en dos equipos partiendo de la misma versión | Tras publicar en el primero, el segundo recibe un aviso de conflicto. Sus cambios locales se conservan. No hay fusión automática. |
+| Habilitar estadísticas y abrir fichas en ambas sedes | Vuelve al mapa. Al completarse los envíos, introduce la clave y pulsa **Consultar ranking del mes**. Permite varios ciclos si hay datos pendientes. |
+| Reinstalar en un equipo de prueba limpio | Se puede volver a descargar el catálogo. Los perfiles, fotos, cuentas, favoritos y recordatorios permanecen locales y no se recuperan desde el servidor. |
+
+El ranking central cuenta consultas de fichas y destinos. Agrupa por día de Bogotá y lugar, y omite repeticiones inmediatas dentro de cinco segundos. No mide presencia física. El PDF original sigue usando las búsquedas locales. La cola guarda lotes para reintentar después de una interrupción. Al desactivar el envío se detiene la transmisión. Si se vuelve a activar, se enviarán los lotes pendientes. Los totales del piloto proceden de clientes sin autenticación y no deben usarse como cifras auditadas.
+
+## Estado de las pruebas
+
+| Comprobación | Resultado en la entrega de las fases 1 y 2 |
+| --- | --- |
+| Rutas peatonales de Calle 100 | 4.290 recorridos entre los 66 nodos contrastados con un cálculo de referencia. |
+| Almacenamiento del servidor | 8 pruebas superadas con SQLite y las mismas 8 con PostgreSQL. |
+| Cliente C# y servidor local | Se probaron la descarga, la publicación, el rechazo de cambios desactualizados y el reintento de estadísticas en un entorno con componentes de Unity simulados. |
+| Unity y Android | Queda por verificar la compilación completa, la instalación del APK y los permisos, el GPS y los avisos en equipos físicos. |
+
+La red de Calle 100 comienza con cuatro lugares de referencia. Los tiempos son estimaciones. Hay que contrastar las entradas y los recorridos en el predio antes de usarlos como guía definitiva. El menú **Campus → Verificar UMNG Path** permite repetir la comprobación de rutas en el Editor. El archivo `UMNG-Path.md` del paquete incluye pruebas manuales para el resto de los módulos.
+
+## 6. Operación técnica
+
+- **SQLite** es la opción inicial del servidor y la base local de la aplicación. Para respaldar el piloto, detén el servidor y copia el archivo `central.sqlite` a una ubicación privada.
+- **PostgreSQL** se activa definiendo `UMNG_DB` en el entorno del proceso con la URI de una base dedicada. Se crean las tablas `cc_publicaciones`, `cc_lotes` y `cc_totales`. No se ejecuta el SQL antiguo. Cambiar de motor crea otro almacén. No migra automáticamente las estadísticas guardadas en SQLite.
+- **Agenda anterior**. Si utilizaste el servidor de JSON, define `UMNG_CATALOGO` con la ruta absoluta de ese archivo antes del primer arranque. Solo se importa si todavía no hay agenda central. Conserva el archivo original y comprueba las referencias de los eventos. Después quita la variable.
+- **Servicio**. Puedes proporcionar `UMNG_PUBLICAR` mediante una variable de entorno privada y cambiar `PORT` si actualizas también el puerto del túnel. La API para la aplicación está en `backend/sincronizacion.py`. El lanzador publica solo los recursos del piloto. La aplicación heredada `backend/main.py` monta también estas rutas y conserva sus operaciones anteriores en tablas independientes. No mezcles ediciones del mapa desde la API antigua con las publicaciones del piloto.
+- **Versiones**. GET de `/catalogo` y `/cajica` devuelve la versión en ETag. PUT requiere autorización Bearer y la cabecera If-Match. Una revisión antigua produce HTTP 412. GET con `?revision=1` y la clave permite consultar una copia histórica. El ranking admite `/ranking?desde=2026-12-01&hasta=2026-12-31` con autorización. Las revisiones históricas y los lotes confirmados se conservan en la central.
+- **Producción**. Antes de abrir el servicio al público configura HTTPS estable, control de acceso por administrador, límites de solicitudes y tamaño en el proxy, copias de seguridad y una política de retención. Las cuentas de administración de Unity todavía son locales. La clave compartida es para el piloto.
+
+Para iniciar manualmente desde PowerShell si el doble clic falla, ejecuta desde la raíz, con el proyecto completo y Python instalado.
+
+```powershell
+$entorno = Join-Path $env:LOCALAPPDATA 'CampusConecta\entorno'
+py -3 -m venv $entorno
+$python = Join-Path $entorno 'Scripts\python.exe'
+& $python -m pip install -r .\backend\requirements-pruebas.txt
+& $python -B .\Herramientas\Agenda\test_servidor.py
+& $python -B .\backend\arrancar.py
+```
+
+Las pruebas utilizan SQLite temporal. Para repetirlas en PostgreSQL, configura `UMNG_PRUEBA_PG` con una URI de pruebas y permisos para crear y borrar un esquema temporal. No uses una base de producción.
+
+## Solución de problemas
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| Unity Hub no reconoce el proyecto | Selecciona `campus`, donde están `Assets` y `Packages`. |
+| Falta el menú de verificación | Revisa `campus/Assets/Scripts/Path/VerificacionPath.cs`, los paquetes y el primer error rojo de la consola. |
+| El APK arranca en otra escena | Comprueba la primera escena habilitada del perfil Android activo. |
+| La agenda parece vacía | Comprueba la sede, la hora de Bogotá, el filtro y si ya se publicó la primera versión. |
+| El teléfono no conecta | En Android, localhost es el propio teléfono. Revisa la dirección HTTPS del túnel y ambas terminales. |
+| La publicación da conflicto | Se conservan tus cambios. Compáralos antes de descargar la versión nueva y reaplicarlos. |
+| La publicación se rechaza por datos inválidos | Verifica las referencias de los eventos y que los cambios de caminos conserven la conectividad de Calle 100. |
+
+Consulta [la guía de Android de Unity](https://docs.unity3d.com/6000.3/Documentation/Manual/android-BuildProcess.html) y [los túneles de prueba de Cloudflare](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).

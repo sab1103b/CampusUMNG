@@ -25,6 +25,24 @@ internal sealed class GeometriaCalle100
     private readonly Dictionary<Color, List<int>> indices = new Dictionary<Color, List<int>>();
     private readonly Vector2d centro = Conversions.LatLonToMeters(MapaCalle100.Centro);
 
+    internal static Func<double, double, bool> Limite(TextAsset archivo)
+    {
+        var elementos = JsonUtility.FromJson<Datos>(archivo.text).elementos;
+        var puntos = Array.Find(elementos, e => e.tipo == "predio")?.latLon;
+        return (lat, lon) =>
+        {
+            if (puntos == null) return false;
+            bool dentro = false;
+            for (int i=0, j=puntos.Length-2; i<puntos.Length; j=i, i+=2)
+            {
+                double a = puntos[i], b = puntos[j];
+                if ((a > lat) != (b > lat) && lon < puntos[i+1] + (puntos[j+1]-puntos[i+1]) * (lat-a)/(b-a))
+                    dentro = !dentro;
+            }
+            return dentro;
+        };
+    }
+
     public Vector3 Metros(Vector2d geo)
     {
         Vector2d p = Conversions.LatLonToMeters(geo);

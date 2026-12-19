@@ -127,7 +127,7 @@ public partial class ComoLlegarController : MonoBehaviour
     public LugaresService.Lugar DestinoVisible => rutaActiva ? seleccionado : destinoMostrado;
     public bool RutaActiva => rutaActiva;
     public bool Pausado => pausado;
-    public bool ListoParaCalcular => (mapaListo || red.Lista) && ubicacion.TieneOrigen;
+    public bool ListoParaCalcular => (mapaListo || red.Lista) && (OrigenManual.HasValue || ubicacion.TieneOrigen);
     /// <summary>Última ruta calculada para el destino actual (null mientras se calcula o si no hay ruta).</summary>
     public RedCaminos.Ruta UltimaRuta { get; private set; }
     public int PuntosDibujados => linea.positionCount;
@@ -325,8 +325,31 @@ public partial class ComoLlegarController : MonoBehaviour
     }
 
     /// <summary>Conéctalo al botón de cerrar la ficha o cancelar la ruta.</summary>
+    public Vector2d? OrigenManual { get; private set; }
+    private string nombreOrigenPath;
+    private Vector2d GeoOrigenPath => OrigenManual ?? ubicacion.UbicacionActual;
+    private Vector3 MundoOrigenPath => OrigenManual.HasValue && mapaListo
+        ? mapa.GeoToWorldPosition(OrigenManual.Value, false) : ubicacion.PosicionMarcador;
+
+    public void PlanearPath(LugaresService.Lugar desde, LugaresService.Lugar hasta)
+    {
+        LimpiarRuta();
+        if (desde != null)
+        {
+            OrigenManual = new Vector2d(desde.latitud, desde.longitud);
+            nombreOrigenPath = desde.nombre;
+        }
+        IrA(hasta);
+    }
+
+    public RedCaminos.Ruta EstimarPath(Vector2d origen, LugaresService.Lugar l) =>
+        red == null || !red.Lista || l == null ? null :
+        red.CalcularRuta(origen, new Vector2d(l.latitud,l.longitud), l.id, distanciaDirectaM);
+
     public void LimpiarRuta()
     {
+        OrigenManual = null;
+        nombreOrigenPath = null;
         rutaActiva = false;
         destinoMostrado = null;
         encuadrarPendiente = false;
@@ -411,12 +434,12 @@ public partial class ComoLlegarController : MonoBehaviour
         linea.positionCount = 0;
         if (contorno != null) contorno.positionCount = 0;
         if (pinDestino != null) pinDestino.gameObject.SetActive(false);
-        PonerTexto(ubicacion.TieneOrigen
+        PonerTexto((OrigenManual.HasValue || ubicacion.TieneOrigen)
             ? $"Calculando ruta a {Seguro(seleccionado.nombre)}…"
             : $"<b>{Seguro(seleccionado.nombre)}</b>\nBuscando tu ubicación…");
 
         pendiente = true;
-        if (inmediato && ListoParaCalcular) Recalcular(ubicacion.PosicionMarcador);
+        if (inmediato && ListoParaCalcular) Recalcular(MundoOrigenPath);
     }
 
     // Tras una recarga de datos, cambia el lugar elegido por su versión nueva (o limpia si lo borraron)
@@ -487,7 +510,7 @@ public partial class ComoLlegarController : MonoBehaviour
         }
         if (!ListoParaCalcular || seleccionado == null) return;
 
-        Vector3 origen = ubicacion.PosicionMarcador;
+        Vector3 origen = MundoOrigenPath;
         if (linea.positionCount > 0) ActualizarAncho();   // mantiene el ancho mínimo en pantalla al acercar/alejar
 
         // Cambios de red o de ubicación (real/aproximada) se atienden de inmediato
@@ -504,7 +527,7 @@ public partial class ComoLlegarController : MonoBehaviour
 
             // Solo se recalcula si te moviste más que max(4 m, precisión/2): el ruido del GPS no la redibuja
             float umbral = Mathf.Max(Mathf.Max(4f, moverseMinimoM), ubicacion.PrecisionM * 0.5f);
-            if (RedCaminos.Metros(ubicacion.UbicacionActual, origenCalculado) > umbral)
+            if (RedCaminos.Metros(GeoOrigenPath, origenCalculado) > umbral)
             {
                 Recalcular(origen);
                 return;
@@ -547,7 +570,7 @@ public partial class ComoLlegarController : MonoBehaviour
         cantidadRed = red.Cantidad;
         proximoCalculo = Time.time + recalcularCadaSegundos;
 
-        Vector2d origen = ubicacion.UbicacionActual;
+        Vector2d origen = GeoOrigenPath;
         Vector2d destino = new Vector2d(seleccionado.latitud, seleccionado.longitud);
         origenCalculado = origen;
 

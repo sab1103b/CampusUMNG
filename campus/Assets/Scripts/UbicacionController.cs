@@ -128,6 +128,10 @@ public partial class UbicacionController : MonoBehaviour
 
     public bool EstaEnCampus => estaEnCampus;
     public Vector2d UbicacionActual => mostrada;   // la que se dibuja (anclada, aproximada o real)
+    public bool LecturaPathValida => tieneUbicacion && estado == Estado.Real && !pausada &&
+        (Simulada || (gpsIniciado && !senalDebil && !exigirDatoFresco && precisionActualM > 0 &&
+          precisionActualM <= 35 && Input.location.status == LocationServiceStatus.Running &&
+          Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - ultimoTimestampGps) <= SegundosDatoQuieto));
     public Vector2d UbicacionReal => real;         // la del GPS (válida solo si TieneUbicacion)
     public Vector3 PosicionMarcador => marcador.position;
     public Transform Marcador => marcador;

@@ -59,6 +59,13 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         elegirNodo = alElegir;
         dimensiones = new Vector2(red.ancho, red.alto);
         centro = foco = dimensiones / 2f;
+        RecargarTramos();
+    }
+
+    internal void RecargarTramos()
+    {
+        RedPlano red = calle;
+        caminos.Clear();
         for (int i = 0; i < red.nodos.Length; i++)
         {
             nodos[i] = Pixel(red.nodos[i]);
@@ -72,6 +79,7 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
 
     internal void MostrarMapa(MapaCalle100 mapa)
     {
+        moverAccesosPath = true;
         mapa3D = mapa;
         suelo.gameObject.SetActive(mapa == null);
         raycastTarget = mapa == null;
@@ -85,6 +93,12 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
     {
         mundo.Clear();
         foreach (var p in nodos.Values) mundo[p] = mapa3D.Posicion(p.x, calle.alto - p.y);
+        if (puntoGps.HasValue)
+        {
+            Vector2 g = puntoGps.Value;
+            mundo[g] = mapa3D.Posicion(g.x, calle.alto - g.y);
+        }
+        pantalla.Clear();
         poseAnterior = -1;
         SetVerticesDirty();
     }
@@ -101,13 +115,27 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         }
     }
 
-    public void Trazar(int inicio, int fin, List<int> pasos)
+    private Vector2? puntoGps;
+
+    internal void PosicionarGps(RedPlano.Ajuste? lectura)
+    {
+        puntoGps = lectura.HasValue ? new Vector2(lectura.Value.x, calle.alto - lectura.Value.y) : (Vector2?)null;
+        if (mapa3D != null) ProyectarRed();
+        SetVerticesDirty();
+    }
+
+    public void Trazar(int inicio, int fin, List<int> pasos, bool conGps = false, bool encuadrar = true)
     {
         origen = inicio < 0 ? (Vector2?)null : nodos[inicio];
         destino = fin < 0 ? (Vector2?)null : nodos[fin];
         ruta.Clear();
+        if (conGps && puntoGps.HasValue)
+        {
+            origen = puntoGps;
+            ruta.Add(puntoGps.Value);
+        }
         foreach (int i in pasos) ruta.Add(nodos[i]);
-        if (fin >= 0 && mapa3D == null) Encuadrar();
+        if (fin >= 0 && encuadrar) Encuadrar();
         SetVerticesDirty();
     }
 
@@ -171,6 +199,7 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         }
         if (datos != null) ActualizarCampus();
         if (tamAnterior != rectTransform.rect.size) ActualizarVista();
+        AcomodarAccesosPath();
     }
 
     private void ActualizarCampus()
@@ -178,7 +207,8 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         if (datos.Red?.nodos == null || datos.Red.conexiones == null) return;
         if (redCargada != datos.Red || listaCargada != datos.Lugares) CargarCampus();
         Vector2? posicion = null;
-        if (gps != null && gps.TieneOrigen) posicion = Local(gps.UbicacionActual.x, gps.UbicacionActual.y);
+        if (guia.OrigenManual.HasValue) posicion = Local(guia.OrigenManual.Value.x, guia.OrigenManual.Value.y);
+        else if (gps != null && gps.TieneOrigen) posicion = Local(gps.UbicacionActual.x, gps.UbicacionActual.y);
         if (origen != posicion)
         {
             origen = posicion;
@@ -238,10 +268,11 @@ public sealed partial class PlanoSede : MaskableGraphic, IDragHandler, IPointerC
         ActualizarVista();
     }
 
-    private Vector2 Proyectar(Vector2 p) => mapa3D == null ? (p - foco) * escala : pantalla[p];
+    private Vector2 Proyectar(Vector2 p) => mapa3D == null ? (p - foco) * escala : pantalla.TryGetValue(p, out var v) ? v : Oculto;
 
     private void ActualizarVista()
     {
+        moverAccesosPath = true;
         tamAnterior = rectTransform.rect.size;
         if (tamAnterior.x <= 0 || tamAnterior.y <= 0 || dimensiones.x <= 0) return;
         escala = zoom * 0.91f * Mathf.Min(tamAnterior.x / dimensiones.x, tamAnterior.y / dimensiones.y);

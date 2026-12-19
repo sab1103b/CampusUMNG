@@ -462,7 +462,7 @@ public partial class InterfazCampus
 
         btnModificarMapa.onClick.RemoveAllListeners();
         TMP_Text t = btnModificarMapa.GetComponentInChildren<TMP_Text>(true);
-        if (t != null) t.text = "Modificar mapa";
-        btnModificarMapa.onClick.AddListener(() => ui.Ir(EditorMapa.NombrePantalla));
+        if (t != null) t.text = "Mapas y eventos";
+        btnModificarMapa.onClick.AddListener(() => AdministrarPath(false));
     }
 }

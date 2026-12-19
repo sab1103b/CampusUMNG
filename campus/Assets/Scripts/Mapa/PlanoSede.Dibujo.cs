@@ -48,6 +48,7 @@ public sealed partial class PlanoSede
             DibujarRuta(m, 11, UIRapida.RutaColor);
         }
         if (origen.HasValue) Marca(m, Proyectar(origen.Value), 21, UIRapida.RutaColor);
+        if (puntoGps.HasValue) Marca(m, Proyectar(puntoGps.Value), 15, UIRapida.Hex("#006e85"));
         if (destino.HasValue) Marca(m, Proyectar(destino.Value), 23, UIRapida.Rojo);
     }
 

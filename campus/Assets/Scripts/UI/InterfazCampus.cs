@@ -274,6 +274,8 @@ public partial class InterfazCampus : MonoBehaviour
     // Las corrutinas se detienen al desactivar el objeto: se liberan los botones y las banderas
     private void OnDisable()
     {
+        CerrarPath();
+        ocupadoPath=false;
         mapaCalle?.Salir();
         generacionAcceso++;   // los callbacks de login/registro pendientes se ignoran al llegar
         if (accesoEnCurso)
@@ -337,6 +339,7 @@ public partial class InterfazCampus : MonoBehaviour
 
     private void AlCambiarSesion(bool activa)
     {
+        if (!activa && pathAdmin) CerrarPath();
         avisoVencimientoDado = false;   // cada sesión nueva puede avisar una vez
         ActualizarMenu();
     }
@@ -458,6 +461,7 @@ public partial class InterfazCampus : MonoBehaviour
     /// <summary>Botón Atrás de Android: cierra primero lo que esté abierto encima del mapa.</summary>
     private bool AtrasEnCapas()
     {
+        if (ventanaPath != null) { RetrocederPath(); return true; }
         // Atrás = Cancelar; si el modal aún se desvanece solo se consume (no sale del panel)
         if (modalConfirmar != null && modalConfirmar.ManejarAtras()) return true;
         if (ui != null && ui.PantallaActual == PFicha)
@@ -501,6 +505,7 @@ public partial class InterfazCampus : MonoBehaviour
     private void Update()
     {
         mapaCalle?.Actualizar();
+        ActualizarPath();
         // El aviso lo muestra y oculta el UIManager (con animación); aquí solo se ubica (evento AvisoMostrado)
 
         // La barra de ruta se ve mientras hay ruta y el mapa está despejado (sin otra capa encima)
@@ -575,6 +580,7 @@ public partial class InterfazCampus : MonoBehaviour
 
     private void AlCambiarPantalla(string pantalla)
     {
+        CerrarPath();
         // Navegar por las pantallas de administración cuenta como uso (la sesión vence tras 15 min sin uso)
         if (admin != null && EnPantallaAdmin()) admin.RegistrarActividad();
         if (pantalla == PUsuario) AjustarPildoraClima();   // el encabezado ya tiene su ancho real: la burbuja del clima se recalcula

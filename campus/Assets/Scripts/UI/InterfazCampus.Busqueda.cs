@@ -65,6 +65,8 @@ public partial class InterfazCampus
             if (destino != null) comoLlegar.MostrarDestino(destino);
         }
 
+        var visitado = servicio != null ? lugares.BuscarPorId(servicio.lugar_id) : lugar;
+        if (visitado != null) RegistrarVisitaPath("c-" + visitado.id);
         MostrarFicha(lugar, servicio);
     }
 }

@@ -15,6 +15,7 @@ public partial class InterfazCampus
     // ==================================================================
     // Usuario: ficha
     // ==================================================================
+    private Button guardarFichaPath;
     private int fichaLugarId, fichaServicioId;   // lo que muestra la ficha (para refrescarla al recargar datos)
     // Mismo texto que la etiqueta del formulario de espacio interior
     private const string TituloIndicacionInterior = "Cómo llegar dentro del edificio";
@@ -59,6 +60,26 @@ public partial class InterfazCampus
             for (int k = filasFichaUsadas; k < filasFicha.Count; k++)
                 if (filasFicha[k].fila.gameObject.activeSelf) filasFicha[k].fila.gameObject.SetActive(false);
 
+            if (path!=null)
+            {
+                string idPath="c-"+l.id;
+                foreach (var ev in VigentesPath(false))
+                    if (ev.lugar==idPath) FilaFicha("reloj","Evento · "+DatosPath.Fecha(ev.inicio),ev.titulo);
+                if (guardarFichaPath==null)
+                {
+                    guardarFichaPath=UIRapida.Boton(fichaFilas,"GuardarLugar","",UIRapida.TamCuerpo,UIRapida.Menta,
+                        UIRapida.SobreMenta,null,()=>{
+                            string id="c-"+fichaLugarId;
+                            bool guardado=PersonalPath.Alternar(Persona.favoritos,id);
+                            UIRapida.TextoDe(guardarFichaPath).text=guardado ? "Quitar de guardados" : "Guardar lugar";
+                            GuardarPath();
+                        });
+                    UIRapida.Redondear(guardarFichaPath.image);
+                    guardarFichaPath.gameObject.AddComponent<LayoutElement>().preferredHeight=UIRapida.ToqueMinimo;
+                }
+                guardarFichaPath.transform.SetAsLastSibling();
+                UIRapida.TextoDe(guardarFichaPath).text=Persona.favoritos.Contains(idPath) ? "Quitar de guardados" : "Guardar lugar";
+            }
             if (fichaScroll != null) fichaScroll.verticalNormalizedPosition = 1f;   // siempre desde arriba
         }
         else if (fichaDetalle != null)

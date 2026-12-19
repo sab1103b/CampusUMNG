@@ -22,7 +22,7 @@ public partial class ComoLlegarController
 
         double metros = ruta.metrosTotal;
         // Origen anclado en la entrada principal: sin ubicación, o fuera del campus (con usarPuntoFijoFuera)
-        string avisoUbicacion = ubicacion.UsandoUbicacionAproximada
+        string avisoUbicacion = OrigenManual.HasValue ? "\nDesde " + Seguro(nombreOrigenPath) : ubicacion.UsandoUbicacionAproximada
             ? "\nUbicación no disponible: la ruta sale de la entrada principal."
             : ubicacion.OrigenAnclado
                 ? "\nEstás fuera del campus: la ruta sale de la entrada principal."
@@ -48,7 +48,7 @@ public partial class ComoLlegarController
 
     // Con el origen anclado en la entrada (ubicación aproximada o fuera del campus) no se puede afirmar que llegaste
     private bool Llegaste(RedCaminos.Ruta ruta) =>
-        ruta != null && ruta.metrosTotal <= distanciaLlegadaM && !ubicacion.OrigenAnclado;
+        !OrigenManual.HasValue && ruta != null && ruta.metrosTotal <= distanciaLlegadaM && !ubicacion.OrigenAnclado;
 
     // Nombres e indicaciones vienen de la base de datos: se escapan para que TMP no interprete etiquetas
     private static string Seguro(string s) => UIRapida.TextoSeguro(s);

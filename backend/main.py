@@ -17,8 +17,10 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from database import get_conn
+from sincronizacion import router as multisede
 
-app = FastAPI(title="API Campus Cajicá")
+app = FastAPI(title="Campus Conecta")
+app.include_router(multisede)
 
 # Permite que la app (Unity) y el navegador consulten la API
 app.add_middleware(

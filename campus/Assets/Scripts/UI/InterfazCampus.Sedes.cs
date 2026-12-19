@@ -57,6 +57,7 @@ public partial class InterfazCampus
         opcionCalle = Opcion(selectorSedes, "Calle 100", 0.235f, 0.5f, () => CambiarSede(true));
         opcionPlano = Opcion(selectorSedes, "Simplificada", 0.52f, 0.84f, () => CambiarVista(false));
         opcion3D = Opcion(selectorSedes, "3D", 0.84f, 1, () => CambiarVista(true));
+        PrepararPath(raiz);
         vista3D = camaraControles.Es3D;
         AplicarVista();
     }
@@ -156,15 +157,16 @@ public partial class InterfazCampus
         accesosCalle = UIRapida.Rect("Lugares", panelCalle);
         UIRapida.Anclar(accesosCalle, Vector2.up, Vector2.one, new Vector2(0.5f, 1),
             new Vector2(0, -300), new Vector2(-UIRapida.Esp4, AltoSelector));
-        Opcion(accesosCalle, "Biblioteca", 0, 0.34f, () => ElegirCercano(redCalle.biblioteca.x, redCalle.biblioteca.y));
-        Opcion(accesosCalle, "Canchas", 0.34f, 0.65f, () => ElegirCercano(146, 339));
-        Opcion(accesosCalle, "Parqueadero", 0.65f, 1, () => ElegirCercano(466, 356));
+        botonGpsPath = Opcion(accesosCalle, "Mi ubicación", 0, 0.39f, UsarGpsPath);
+        Opcion(accesosCalle, "Origen", 0.39f, 0.67f, () => DirectorioPath("", "", true));
+        Opcion(accesosCalle, "Destino", 0.67f, 1, () => DirectorioPath());
 
         var acciones = UIRapida.Rect("RutaCalle100", panelCalle);
         UIRapida.Anclar(acciones, Vector2.zero, Vector2.right, new Vector2(0.5f, 0),
             Vector2.zero, new Vector2(-UIRapida.Esp4, AltoSelector));
         invertirCalle = Opcion(acciones, "Invertir ruta", 0, 0.5f, () =>
         {
+            usandoGpsPath = false;
             (inicioCalle, finCalle) = (finCalle, inicioCalle);
             ActualizarRutaCalle();
         });
@@ -172,27 +174,10 @@ public partial class InterfazCampus
         ActualizarRutaCalle();
     }
 
-    private void ElegirCercano(float x, float y)
-    {
-        // Los accesos rápidos terminan sobre la red trazada, incluso si la referencia
-        // (p. ej. el centro de la biblioteca) está en el interior de un edificio.
-        float mejor = float.PositiveInfinity;
-        int indice = -1;
-        for (int i = 0; i < redCalle.nodos.Length; i++)
-        {
-            var n = redCalle.nodos[i];
-            float d = new Vector2(n.x - x, n.y - y).sqrMagnitude;
-            if (d >= mejor) continue;
-            mejor = d;
-            indice = i;
-        }
-        if (indice >= 0) ElegirNodoCalle(indice);
-    }
-
     private void ElegirNodoCalle(int indice)
     {
         if (inicioCalle < 0) inicioCalle = indice;
-        else if (inicioCalle == indice)
+        else if (!usandoGpsPath && inicioCalle == indice)
         {
             ui.Avisar("Elige un punto de llegada distinto del origen.");
             return;
@@ -203,6 +188,7 @@ public partial class InterfazCampus
 
     private void ReiniciarCalle()
     {
+        usandoGpsPath = false;
         inicioCalle = finCalle = -1;
         ActualizarRutaCalle();
         planoCalle.Encuadrar();
@@ -212,29 +198,40 @@ public partial class InterfazCampus
     {
         if (inicioCalle < 0) return false;
         if (finCalle >= 0) finCalle = -1;
-        else inicioCalle = -1;
+        else { inicioCalle = -1; usandoGpsPath = false; }
         ActualizarRutaCalle();
         return true;
     }
 
-    private void ActualizarRutaCalle()
+    private void ActualizarRutaCalle(bool encuadrar = true)
     {
-        var pasos = finCalle < 0 ? new List<int>() : redCalle.Ruta(inicioCalle, finCalle);
-        planoCalle.Trazar(inicioCalle, finCalle, pasos);
-        UIRapida.EstadoDeshabilitado(invertirCalle, pasos.Count == 0);
+        double metros = 0;
+        bool gpsActivo = usandoGpsPath && lecturaPath.HasValue;
+        var pasos = new List<int>();
+        if (finCalle >= 0 && inicioCalle >= 0)
+        {
+            if (gpsActivo) pasos = redCalle.Desde(lecturaPath.Value, finCalle, out metros);
+            else { pasos = redCalle.Ruta(inicioCalle, finCalle); metros = redCalle.Longitud(pasos); }
+        }
+        planoCalle.Trazar(inicioCalle, finCalle, pasos, gpsActivo, encuadrar);
+        UIRapida.EstadoDeshabilitado(invertirCalle, pasos.Count == 0 || inicioCalle == finCalle);
         UIRapida.EstadoDeshabilitado(reiniciarCalle, inicioCalle < 0);
-        if (inicioCalle < 0) indicacionCalle.text = "Elige el origen en los caminos o accesos rápidos.";
-        else if (finCalle < 0) indicacionCalle.text = "Origen en azul. Toca un punto de llegada.";
+        if (inicioCalle < 0) indicacionCalle.text = "Elige un origen o toca Mi ubicación.";
+        else if (finCalle < 0) indicacionCalle.text = (gpsActivo ? "GPS activo" : "Origen en azul") + " · Elige un destino.";
         else if (pasos.Count == 0) indicacionCalle.text = "Sin conexión. Elige otro destino.";
-        else indicacionCalle.text = "Origen en azul · Destino en rojo\nToca otro punto para cambiar el destino.";
+        else indicacionCalle.text = (gpsActivo ? "GPS · " : "") + TiempoPath(metros) + " · Ruta aproximada";
     }
 
     private void CambiarSede(bool calle)
     {
         if (calle == enCalle100) return;
+        CerrarPath();
         if (calle && planoCalle == null) { ui.Avisar("No se pudo cargar el plano de Calle 100."); return; }
         CerrarCapasExcepto(Capa.Ninguna);
+        preguntasPath.Clear();
         enCalle100 = calle;
+        ActualizarPinesPath();
+        if (calle) LeerGpsPath();
         comoLlegar.Pausar(calle);
         AplicarVista();
     }
@@ -292,7 +289,8 @@ public partial class InterfazCampus
         float margenSuperior = raiz.rect.yMax - raiz.InverseTransformPoint(new Vector3(0, arriba)).y;
         float margenInferior = raiz.InverseTransformPoint(new Vector3(0, abajo)).y - raiz.rect.yMin;
         selectorSedes.anchoredPosition = new Vector2(0, -margenSuperior);
-        float tope = margenSuperior + AltoSelector;
+        barraPath.anchoredPosition = new Vector2(0, -margenSuperior - AltoSelector);
+        float tope = margenSuperior + AltoSelector + AltoPath;
         if (barra) margenInferior += UIRapida.AltoBarraRuta + UIRapida.Esp2;
         float centroY = (margenInferior - tope) * 0.5f;
         avisoMapa3D.rectTransform.anchoredPosition = new Vector2(0, centroY);

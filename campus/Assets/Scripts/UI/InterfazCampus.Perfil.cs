@@ -236,7 +236,7 @@ public partial class InterfazCampus
     private void ActualizarMenuPerfil()
     {
         bool sesion = admin != null && admin.EstaAutenticado;
-        if (perfilNombre != null) perfilNombre.text = sesion ? TextoSeguro(admin.NicknameActual) : "Visitante";
+        if (perfilNombre != null) perfilNombre.text = sesion ? TextoSeguro(admin.NicknameActual) : path!=null && !string.IsNullOrWhiteSpace(Persona.nombre) ? TextoSeguro(Persona.nombre) : "Visitante";
         if (perfilRol != null) perfilRol.text = sesion ? "Administrador · sesión activa" : "Explorando el campus";
         if (textoItemAdmin != null) textoItemAdmin.text = sesion ? "Panel de administración" : "Modo administrador";
         if (itemSalir != null) itemSalir.SetActive(sesion);

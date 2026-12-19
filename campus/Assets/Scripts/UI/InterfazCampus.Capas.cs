@@ -132,7 +132,7 @@ public partial class InterfazCampus
             var raiz = (RectTransform)selectorSedes.parent;
             float minimo = UIRapida.AltoBarraSuperior + AltoSelector + UIRapida.ToqueMinimo;
             yArriba = Mathf.Min(yArriba, raiz.TransformPoint(new Vector3(0, raiz.rect.yMax - minimo)).y);
-            if (reservarSelector) yArriba -= AltoSelector * selectorSedes.lossyScale.y;
+            if (reservarSelector) yArriba -= (AltoSelector + AltoPath) * selectorSedes.lossyScale.y;
         }
         if (referenciaBarraRuta != null)
         {
