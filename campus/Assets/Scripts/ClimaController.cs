@@ -90,6 +90,24 @@ public class ClimaController : MonoBehaviour
         ciclo = StartCoroutine(Ciclo());
     }
 
+    /// <summary>
+    /// Cambia el lugar del que se muestra el clima (p. ej. al pasar de la sede de Cajicá a la de Calle 100): vacía los
+    /// textos ("--°C", nunca una temperatura de otro lugar) y consulta de inmediato las coordenadas nuevas.
+    /// </summary>
+    public void CambiarLugar(double lat, double lon, string prefijo)
+    {
+        if (Math.Abs(latitud - lat) < 1e-9 && Math.Abs(longitud - lon) < 1e-9 && prefijoDescripcion == prefijo) return;
+        latitud = lat;
+        longitud = lon;
+        prefijoDescripcion = prefijo;
+        PonerTextos(SinDato, prefijoDescripcion + "Cargando clima…");
+        if (!iniciado || claveInvalida || !isActiveAndEnabled) return;   // inactivo: OnEnable retoma con el lugar nuevo
+        if (ciclo != null) StopCoroutine(ciclo);   // corta también una consulta en vuelo (la del lugar anterior no llega a escribir nada)
+        consultando = false;                       // el finally de la consulta cortada puede no ejecutarse: se deja el estado limpio
+        ReiniciarEsperas();
+        ciclo = StartCoroutine(Ciclo());
+    }
+
     // Una espera cortada a la mitad guarda su hora de fin: Reset la deja lista para volver a contar completa
     private void ReiniciarEsperas()
     {
@@ -180,7 +198,8 @@ public class ClimaController : MonoBehaviour
                 yield break;
             }
 
-            PonerTextos($"{Mathf.RoundToInt(datos.main.temp)}°C",
+            // Un decimal, con coma como se escribe en español (15,6°C); InvariantCulture + Replace: no depende del idioma del celular
+            PonerTextos(datos.main.temp.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + "°C",
                         prefijoDescripcion + PrimeraMayuscula(datos.weather[0].description));
             ultimoOk = true;
         }

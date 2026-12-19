@@ -23,16 +23,7 @@ public sealed partial class PlanoSede
             for (int i = 0; i < lugares.Count; i++)
             {
                 var p = Proyectar(lugares[i]);
-                Color categoria = listaCargada[i].categoria switch
-                {
-                    "Parqueadero" => UIRapida.Gris,
-                    "Salud" => UIRapida.Rojo,
-                    "Cafetería" => UIRapida.Acento,
-                    "Laboratorio" => UIRapida.Hex("#6745a3"),
-                    "Aulas" => UIRapida.Hex("#006e85"),
-                    _ => UIRapida.Verde
-                };
-                Marca(m, p, 14, categoria);
+                Marca(m, p, 14, ColorCategoria(listaCargada[i].categoria));
             }
         }
         else
@@ -51,6 +42,17 @@ public sealed partial class PlanoSede
         if (puntoGps.HasValue) Marca(m, Proyectar(puntoGps.Value), 15, UIRapida.Hex("#006e85"));
         if (destino.HasValue) Marca(m, Proyectar(destino.Value), 23, UIRapida.Rojo);
     }
+
+    /// <summary>Color del punto de un lugar según su categoría (lo usan la vista simplificada y los puntos del 3D).</summary>
+    internal static Color ColorCategoria(string categoria) => categoria switch
+    {
+        "Parqueadero" => UIRapida.Gris,
+        "Salud" => UIRapida.Rojo,
+        "Cafetería" => UIRapida.Acento,
+        "Laboratorio" => UIRapida.Hex("#6745a3"),
+        "Aulas" => UIRapida.Hex("#006e85"),
+        _ => UIRapida.Azul
+    };
 
     private void DibujarRuta(VertexHelper m, float ancho, Color colorRuta)
     {

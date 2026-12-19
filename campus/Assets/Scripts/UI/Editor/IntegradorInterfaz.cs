@@ -33,9 +33,9 @@ public static class IntegradorInterfaz
     private const string RutaPrefabEstadistica = "Assets/UI/Prefabs/Panel_Administrador/EstadisticaEspacios.prefab";
 
     // Paleta y tamaños: los mismos de la app (UIRapida), sin valores propios
-    private static readonly Color Verde = UIRapida.Verde;   // #1c7126
+    private static readonly Color Azul = UIRapida.Azul;   // #043074
     private static readonly Color Oscuro = UIRapida.Oscuro;
-    private static readonly Color Menta = UIRapida.Menta;   // #adc1ad
+    private static readonly Color AzulClaro = UIRapida.AzulClaro;   // #b4c6e7
     private static readonly Color Gris = UIRapida.Gris;
     private static readonly Color Rojo = UIRapida.Rojo;
 
@@ -305,7 +305,7 @@ public static class IntegradorInterfaz
         ic.referenciaBarraRuta = (RectTransform)zonaAbajo;
         ic.areaMapa = (RectTransform)Requerido(Requerido(usuario.transform, "ZonasInteres"), "ZonaCentro", soloHijosDirectos: true);
 
-        GameObject modeloBoton = ic.btnExplorar.gameObject;   // botón verde del diseño, para que todo combine
+        GameObject modeloBoton = ic.btnExplorar.gameObject;   // botón principal del diseño, para que todo combine
         CrearResultados(usuario.transform, ic);
         GameObject ficha = CrearFicha(usuario.transform, modeloBoton, ic);
         TMP_Text textoRuta = CrearBarraRuta(usuario.transform, ic);
@@ -493,7 +493,7 @@ public static class IntegradorInterfaz
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
 
-        ic.fichaNombre = Texto(ficha.transform, "Nombre", "Lugar", UIRapida.TamTitulo, Verde, true, TextAlignmentOptions.Left);
+        ic.fichaNombre = Texto(ficha.transform, "Nombre", "Lugar", UIRapida.TamTitulo, Azul, true, TextAlignmentOptions.Left);
         Alto(ic.fichaNombre.gameObject, AltoTitulo);
         ic.fichaCategoria = Texto(ficha.transform, "Categoria", "Categoría", UIRapida.TamSecundario, Gris, false, TextAlignmentOptions.Left);
         Alto(ic.fichaCategoria.gameObject, UIRapida.AltoEtiquetaCampo + Esp1);
@@ -551,7 +551,7 @@ public static class IntegradorInterfaz
     {
         GameObject form = Nuevo("FormularioLugar", canvasAdmin, typeof(Image), typeof(VerticalLayoutGroup));
         Estirar(form, 0);
-        form.GetComponent<Image>().color = UIRapida.SuperficieOpaca;   // hoja que tapa el mapa (no Menta)
+        form.GetComponent<Image>().color = UIRapida.SuperficieOpaca;   // hoja que tapa el mapa (no AzulClaro)
         VerticalLayoutGroup vlg = form.GetComponent<VerticalLayoutGroup>();
         vlg.padding = Relleno(2f * Margen, 2f * Margen, Toque, 2f * Margen);
         vlg.spacing = Esp1;
@@ -559,7 +559,7 @@ public static class IntegradorInterfaz
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
 
-        ic.tituloFormulario = Texto(form.transform, "Titulo", "Nuevo lugar", UIRapida.TamTitulo, Verde, true, TextAlignmentOptions.Left);
+        ic.tituloFormulario = Texto(form.transform, "Titulo", "Nuevo lugar", UIRapida.TamTitulo, Azul, true, TextAlignmentOptions.Left);
         Alto(ic.tituloFormulario.gameObject, AltoTitulo);
 
         ic.fNombre = CampoFormulario(form.transform, filaModelo, "Nombre *", "Ej. Edificio C - Laboratorios");
@@ -759,13 +759,13 @@ public static class IntegradorInterfaz
         return b;
     }
 
-    // Botón secundario (Cerrar, Cancelar, Usar mi ubicación): Menta con texto SobreMenta, como UIRapida.BotonSecundario
+    // Botón secundario (Cerrar, Cancelar, Usar mi ubicación): AzulClaro con texto SobreAzulClaro, como UIRapida.BotonSecundario
     private static void Secundario(Button b)
     {
         if (b == null) return;
         Image img = b.GetComponent<Image>();
-        if (img != null) img.color = Menta;
-        foreach (TMP_Text t in b.GetComponentsInChildren<TMP_Text>(true)) t.color = UIRapida.SobreMenta;
+        if (img != null) img.color = AzulClaro;
+        foreach (TMP_Text t in b.GetComponentsInChildren<TMP_Text>(true)) t.color = UIRapida.SobreAzulClaro;
     }
 
     private static RectOffset Relleno(float izq, float der, float arriba, float abajo) =>

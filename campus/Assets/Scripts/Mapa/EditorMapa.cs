@@ -45,11 +45,11 @@ public partial class EditorMapa : MonoBehaviour
     // Nodo seleccionado: amarillo de relleno + aro Oscuro (el aro blanco casi no contrastaba con el suelo)
     private static readonly Color ColorSeleccion = UIRapida.Seleccion;
     private static readonly Color ColorEliminar = UIRapida.Rojo;
-    // Modelo 3D seleccionado: Verde de la marca (4,6:1 contra el gris del edificio; el amarillo daba 1,09:1),
+    // Modelo 3D seleccionado: Azul de la marca (9,4:1 contra el edificio claro; el amarillo daba 1,2:1),
     // además del marco/base Oscuro a ras de suelo (ActualizarMarcoModelo)
-    private static readonly Color ColorModeloSel = UIRapida.Verde;
-    // Colores para texto enriquecido: error sobre la franja Menta, "sin guardar" sobre blanco y texto secundario
-    private static readonly string ColorError = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.RojoSobreMenta);
+    private static readonly Color ColorModeloSel = UIRapida.Azul;
+    // Colores para texto enriquecido: error sobre la franja AzulClaro, "sin guardar" sobre blanco y texto secundario
+    private static readonly string ColorError = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.RojoSobreAzulClaro);
     private static readonly string ColorSinGuardar = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.Rojo);
     private static readonly string ColorGris = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.Gris);
     private const float SegundosConfirmar = 8f;             // tiempo para el segundo toque de "Eliminar" sobre un nodo
@@ -164,8 +164,8 @@ public partial class EditorMapa : MonoBehaviour
         e.alIniciarMapa = () => { e.mapaListo = true; if (e.isActiveAndEnabled) e.DibujarRed(); };
         if (mapa != null) mapa.OnInitialized += e.alIniciarMapa;
         e.ConstruirInterfaz();
-        // Contenido dentro de la zona segura; franja de la cámara en verde (barra) y la de gestos en blanco (herramientas)
-        ZonaSegura.En(go, UIRapida.Verde, UIRapida.SuperficieOpaca);
+        // Contenido dentro de la zona segura; franja de la cámara en azul (barra) y la de gestos en blanco (herramientas)
+        ZonaSegura.En(go, UIRapida.Azul, UIRapida.SuperficieOpaca);
 
         if (lugares != null) lugares.RedCargada += e.AlCambiarRed;
         if (modelos != null) modelos.Redibujados += e.AlRedibujarModelos;

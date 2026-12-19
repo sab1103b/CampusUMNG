@@ -269,6 +269,7 @@ public partial class InterfazCampus : MonoBehaviour
         PrepararPantallaMovil();
         ActualizarMenu();
         AplicarFuentesEscena();   // al final: después de estilizar y de corregir los textos
+        PaletaEscena.Aplicar();   // verdes que la escena guarda → paleta UMNG (también sin haber corrido el menú del Editor)
     }
 
     // Las corrutinas se detienen al desactivar el objeto: se liberan los botones y las banderas
@@ -498,7 +499,7 @@ public partial class InterfazCampus : MonoBehaviour
         foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (!c.isRootCanvas || c.renderMode == RenderMode.WorldSpace) continue;
-            ZonaSegura.En(c.gameObject, UIRapida.Verde, UIRapida.SuperficieOpaca);   // arriba barra de estado verde; abajo blanco (hojas blancas)
+            ZonaSegura.En(c.gameObject, UIRapida.Azul, UIRapida.SuperficieOpaca);   // arriba barra de estado azul; abajo blanco (hojas blancas)
         }
     }
 
@@ -615,6 +616,8 @@ public partial class InterfazCampus : MonoBehaviour
         // Fuera del mapa la ruta se pausa (sin línea ni pin en el editor/formulario, pantalla con apagado normal)
         bool enMapa = pantalla == PUsuario || pantalla == PFicha;
         if (comoLlegar != null) comoLlegar.Pausar(!enMapa || enCalle100);
+        pantallaMapa = enMapa;
+        ActualizarPines3D();
         if (!enMapa) mapaCalle?.Salir();
         else ajustarSedes = true;
 

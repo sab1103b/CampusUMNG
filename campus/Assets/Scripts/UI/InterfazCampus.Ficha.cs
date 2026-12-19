@@ -33,7 +33,7 @@ public partial class InterfazCampus
                        : string.IsNullOrEmpty(s.categoria) ? l.nombre
                        : $"{s.categoria} · {l.nombre}";
             fichaCategoria.text = TextoSeguro((cat ?? "").ToUpperInvariant());
-            if (fichaFilas != null) fichaCategoria.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(cat));   // etiqueta menta
+            if (fichaFilas != null) fichaCategoria.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(cat));   // etiqueta azul claro
         }
 
         List<LugaresService.Servicio> servicios = lugares != null ? lugares.ServiciosDe(l.id) : new List<LugaresService.Servicio>();
@@ -67,8 +67,8 @@ public partial class InterfazCampus
                     if (ev.lugar==idPath) FilaFicha("reloj","Evento · "+DatosPath.Fecha(ev.inicio),ev.titulo);
                 if (guardarFichaPath==null)
                 {
-                    guardarFichaPath=UIRapida.Boton(fichaFilas,"GuardarLugar","",UIRapida.TamCuerpo,UIRapida.Menta,
-                        UIRapida.SobreMenta,null,()=>{
+                    guardarFichaPath=UIRapida.Boton(fichaFilas,"GuardarLugar","",UIRapida.TamCuerpo,UIRapida.AzulClaro,
+                        UIRapida.SobreAzulClaro,null,()=>{
                             string id="c-"+fichaLugarId;
                             bool guardado=PersonalPath.Alternar(Persona.favoritos,id);
                             UIRapida.TextoDe(guardarFichaPath).text=guardado ? "Quitar de guardados" : "Guardar lugar";
@@ -219,7 +219,7 @@ public partial class InterfazCampus
         he.childControlWidth = he.childControlHeight = true;
         he.childForceExpandWidth = he.childForceExpandHeight = false;
 
-        Image circulo = UIRapida.Panel("IconoLugar", encabezado, UIRapida.Menta);
+        Image circulo = UIRapida.Panel("IconoLugar", encabezado, UIRapida.AzulClaro);
         circulo.sprite = UIRapida.Circulo();
         circulo.preserveAspect = true;
         circulo.raycastTarget = false;
@@ -245,8 +245,8 @@ public partial class InterfazCampus
         fichaNombre.overflowMode = TextOverflowModes.Ellipsis;
         fichaNombre.maxVisibleLines = 2;
 
-        // Etiqueta de categoría: fondo menta redondeado que se ajusta al texto
-        Image etiqueta = UIRapida.Panel("Etiqueta", textos, UIRapida.Menta);
+        // Etiqueta de categoría: fondo azul claro redondeado que se ajusta al texto
+        Image etiqueta = UIRapida.Panel("Etiqueta", textos, UIRapida.AzulClaro);
         UIRapida.Redondear(etiqueta, UIRapida.RadioEtiqueta);
         etiqueta.raycastTarget = false;
         HorizontalLayoutGroup hl = etiqueta.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -259,7 +259,7 @@ public partial class InterfazCampus
         fichaCategoria.enableAutoSizing = false;
         fichaCategoria.fontSize = UIRapida.TamSecundario;   // etiquetas en MAYÚSCULAS: TamSecundario + EspaciadoMayusculas
         UIRapida.Peso(fichaCategoria, true);
-        fichaCategoria.color = UIRapida.SobreMenta;   // sobre fondo Menta (5:1)
+        fichaCategoria.color = UIRapida.SobreAzulClaro;   // sobre fondo AzulClaro (5:1)
         fichaCategoria.characterSpacing = UIRapida.EspaciadoMayusculas;   // etiqueta en MAYÚSCULAS
         fichaCategoria.textWrappingMode = TextWrappingModes.NoWrap;
 
@@ -334,7 +334,7 @@ public partial class InterfazCampus
     private readonly List<FilaFichaUI> filasFicha = new List<FilaFichaUI>();
     private int filasFichaUsadas;
 
-    // Fila de dato: ícono verde + título pequeño en mayúsculas + valor
+    // Fila de dato: ícono azul + título pequeño en mayúsculas + valor
     private void FilaFicha(string icono, string titulo, string valor)
     {
         int i = filasFichaUsadas++;
@@ -355,7 +355,7 @@ public partial class InterfazCampus
         h.childControlWidth = h.childControlHeight = true;
         h.childForceExpandWidth = h.childForceExpandHeight = false;
 
-        Image img = UIRapida.Panel("Icono", fila, UIRapida.Verde);
+        Image img = UIRapida.Panel("Icono", fila, UIRapida.Azul);
         img.preserveAspect = true;
         img.raycastTarget = false;
         LayoutElement li = img.gameObject.AddComponent<LayoutElement>();
@@ -380,10 +380,10 @@ public partial class InterfazCampus
 
     private void CerrarFicha() => CerrarCapasExcepto(Capa.Ninguna);
 
-    // Ícono SobreMenta centrado dentro de un avatar Menta (ficha y menú de perfil): mismo tamaño en ambos
+    // Ícono SobreAzulClaro centrado dentro de un avatar AzulClaro (ficha y menú de perfil): mismo tamaño en ambos
     private static void IconoEnAvatar(Transform avatar, string icono)
     {
-        Image img = UIRapida.Panel("Icono", avatar, UIRapida.SobreMenta);   // sobre Menta (5:1)
+        Image img = UIRapida.Panel("Icono", avatar, UIRapida.SobreAzulClaro);   // sobre AzulClaro (5:1)
         img.sprite = UIRapida.Icono(icono);
         img.preserveAspect = true;
         img.raycastTarget = false;

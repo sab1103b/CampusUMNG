@@ -21,7 +21,7 @@ public static partial class UIRapida
         return "<noparse>" + s.Replace("</noparse>", "</no</noparse><noparse>parse>") + "</noparse>";
     }
 
-    /// <summary>Colores estándar de un botón de color sólido (verde, rojo…): oscurece al presionar.</summary>
+    /// <summary>Colores estándar de un botón de color sólido (azul, rojo…): oscurece al presionar.</summary>
     public static void EstadosBoton(Button b)
     {
         if (b == null) return;
@@ -36,7 +36,7 @@ public static partial class UIRapida
     /// <summary>
     /// Estados para botones blancos o transparentes sobre fondo claro (chips, "Eliminar" en filas):
     /// al presionar toman <see cref="PresionadoClaro"/> (verdoso, perceptible sobre blanco) en vez del gris de
-    /// <see cref="Presionado"/>. Un chip verde (activo) usa <see cref="EstadosBoton"/>.
+    /// <see cref="Presionado"/>. Un chip azul (activo) usa <see cref="EstadosBoton"/>.
     /// </summary>
     public static void EstadosBotonClaro(Button b)
     {
@@ -92,7 +92,7 @@ public static partial class UIRapida
 
     /// <summary>
     /// Indicador de foco del campo (TMP o legacy): agrega (o devuelve) su <see cref="FocoCampo"/>. Con foco el contorno
-    /// pasa a Verde y GrosorFocoCampo; al salir vuelve a BordeCampo. "borde" null = el contorno "Borde" del fondo del campo
+    /// pasa a Azul y GrosorFocoCampo; al salir vuelve a BordeCampo. "borde" null = el contorno "Borde" del fondo del campo
     /// (targetGraphic), creado con <see cref="BordeDe"/> si no existe. "radio" = radio de esquina del fondo del campo.
     /// "conFoco" = false para selectores (botones con contorno de campo): solo muestran el error, no el foco.
     /// </summary>
@@ -151,11 +151,12 @@ public static partial class UIRapida
     /// no elegido = <see cref="NoSeleccionadoFondo"/> / <see cref="NoSeleccionadoTexto"/> y texto Medium.
     /// Tiñe el fondo (targetGraphic), el texto y los íconos hijos llamados "Icono…"; ajusta el tinte al presionar.
     /// </summary>
-    public static void MarcarSeleccion(Button b, bool seleccionado)
+    public static void MarcarSeleccion(Button b, bool seleccionado, Color? fondoSel = null, Color? textoSel = null)
     {
         if (b == null) return;
-        Color fondo = seleccionado ? SeleccionadoFondo : NoSeleccionadoFondo;
-        Color texto = seleccionado ? SeleccionadoTexto : NoSeleccionadoTexto;
+        // fondoSel/textoSel: otro par de colores para el elegido (p. ej. Amarillo + Azul)
+        Color fondo = seleccionado ? (fondoSel ?? SeleccionadoFondo) : NoSeleccionadoFondo;
+        Color texto = seleccionado ? (textoSel ?? SeleccionadoTexto) : NoSeleccionadoTexto;
         if (b.targetGraphic != null) b.targetGraphic.color = fondo;
         TMP_Text t = TextoDe(b);
         if (t != null)
@@ -167,7 +168,7 @@ public static partial class UIRapida
         }
         foreach (Image img in b.GetComponentsInChildren<Image>(true))
             if (img != b.targetGraphic && img.name.StartsWith("Icono", System.StringComparison.Ordinal)) img.color = texto;
-        // Verde: oscurece al presionar (Presionado); Menta: tinte claro (PresionadoClaro, texto 5,3:1)
+        // Elegido: oscurece al presionar (Presionado); AzulClaro: tinte claro (PresionadoClaro, texto 6,4:1)
         if (seleccionado) EstadosBoton(b); else EstadosBotonClaro(b);
     }
 
@@ -397,15 +398,15 @@ public static partial class UIRapida
     }
 
     /// <summary>
-    /// Botón secundario (Cancelar, Descartar...): SIEMPRE Menta con texto SobreMenta y forma de píldora.
+    /// Botón secundario (Cancelar, Descartar...): SIEMPRE AzulClaro con texto SobreAzulClaro y forma de píldora.
     /// El gris queda solo para texto. Alto mínimo ToqueMinimo (lo pone quien lo coloca o su LayoutGroup).
     /// </summary>
     public static Button BotonSecundario(Transform padre, string nombre, string texto, UnityAction accion,
                                          float tam = TamCuerpo, TMP_FontAsset fuente = null)
     {
-        Button b = Boton(padre, nombre, texto, tam, Menta, SobreMenta, fuente, accion);
+        Button b = Boton(padre, nombre, texto, tam, AzulClaro, SobreAzulClaro, fuente, accion);
         RedondearPildora((Image)b.targetGraphic);
-        EstadosBotonClaro(b);   // sobre Menta, Presionado (#d9d9d9) bajaba el texto a 3,6:1; PresionadoClaro lo mantiene
+        EstadosBotonClaro(b);   // sobre AzulClaro, Presionado (#d9d9d9) bajaba el texto a 3,6:1; PresionadoClaro lo mantiene
         if (Application.isPlaying && EsFuenteReemplazable(fuente)) PesoMedio(TextoDe(b));   // secundario: Medium (la principal, Bold)
         return b;
     }
@@ -413,7 +414,7 @@ public static partial class UIRapida
     /// <summary>
     /// Botón de cerrar (X) único en toda la app: círculo de ToqueMinimo con el ícono "eliminar" (TamIconoChico).
     /// sobreClaro = true: fondo FondoCampo e ícono Gris (tarjetas y hojas blancas);
-    /// false: fondo blanco e ícono SobreMenta (barras y fondos de color). Quien lo llama lo ancla.
+    /// false: fondo blanco e ícono SobreAzulClaro (barras y fondos de color). Quien lo llama lo ancla.
     /// </summary>
     public static Button BotonCerrar(Transform padre, UnityAction accion, bool sobreClaro = true)
     {
@@ -429,7 +430,7 @@ public static partial class UIRapida
         EstadosBotonClaro(b);   // fondo claro (FondoCampo o blanco): al presionar, PresionadoClaro en ambos casos
         if (accion != null) b.onClick.AddListener(accion);
 
-        Image ic = Panel("Icono", img.transform, sobreClaro ? Gris : SobreMenta);
+        Image ic = Panel("Icono", img.transform, sobreClaro ? Gris : SobreAzulClaro);
         ic.sprite = Icono("eliminar");
         ic.preserveAspect = true;
         ic.raycastTarget = false;
@@ -485,13 +486,13 @@ public static partial class UIRapida
         campo.pointSize = TamCuerpo;
         campo.characterLimit = limite;
         campo.lineType = multilinea ? TMP_InputField.LineType.MultiLineNewline : TMP_InputField.LineType.SingleLine;
-        campo.caretColor = Verde;
+        campo.caretColor = Azul;
         campo.customCaretColor = true;
         campo.selectionColor = SeleccionTexto;
         EstadosCampo(campo);   // blanco sin tinte y PresionadoClaro al tocar; el foco lo marca el contorno
 
         go.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = multilinea ? AltoCampoMultilinea : ToqueMinimo;
-        IndicadorFoco(campo, BordeDe(fondo), RadioControl);   // contorno BordeCampo; Verde y más grueso con foco
+        IndicadorFoco(campo, BordeDe(fondo), RadioControl);   // contorno BordeCampo; Azul y más grueso con foco
         go.SetActive(true);
         return campo;
     }
@@ -565,7 +566,7 @@ public static partial class UIRapida
                                       TMP_FontAsset fuente, UnityAction accion)
     {
         Button b = RedondoBase(padre, nombre, accion, out Image cara);
-        TMP_Text t = Texto(cara.transform, "Texto", texto, tamano, Verde, fuente, true, TextAlignmentOptions.Center);
+        TMP_Text t = Texto(cara.transform, "Texto", texto, tamano, Azul, fuente, true, TextAlignmentOptions.Center);
         Estirar((RectTransform)t.transform);
         return b;
     }
@@ -578,7 +579,7 @@ public static partial class UIRapida
                                       float tamIcono = TamIconoBoton)
     {
         Button b = RedondoBase(padre, nombre, accion, out Image cara);
-        Image ic = Panel("Icono", cara.transform, Verde);
+        Image ic = Panel("Icono", cara.transform, Azul);
         ic.sprite = Icono(icono);
         ic.preserveAspect = true;
         ic.raycastTarget = false;
@@ -640,16 +641,25 @@ public static partial class UIRapida
     // Barra superior de las pantallas de administración (mismo alto, título y cierre en todas)
     // ==================================================================
     /// <summary>
-    /// Barra verde arriba (AltoBarraSuperior) con el título a la izquierda y, si "cerrar" no es null,
+    /// Barra blanca arriba con línea amarilla abajo (AltoBarraSuperior) con el título a la izquierda y, si "cerrar" no es null,
     /// el botón de cerrar estándar (<see cref="BotonCerrar"/>, blanco sobre la barra) a la derecha.
     /// </summary>
+    /// <summary>Línea amarilla de 6 px en el borde inferior de una barra superior (el acento de la marca).</summary>
+    public static void LineaAcento(RectTransform barra)
+    {
+        Image linea = Panel("LineaAcento", barra, Amarillo);
+        linea.raycastTarget = false;
+        Anclar(linea.rectTransform, Vector2.zero, Vector2.right, Vector2.zero, Vector2.zero, new Vector2(0f, 6f));
+    }
+
     public static Image BarraSuperior(Transform padre, string titulo, TMP_FontAsset fuente, UnityAction cerrar,
                                       out TMP_Text textoTitulo)
     {
-        Image barra = Panel("BarraSuperior", padre, Verde);
+        Image barra = Panel("BarraSuperior", padre, SuperficieOpaca);
+        LineaAcento(barra.rectTransform);
         Anclar(barra.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0.5f, 1), Vector2.zero, new Vector2(0, AltoBarraSuperior));
 
-        textoTitulo = Texto(barra.transform, "Titulo", titulo, TamTitulo, SobreColor, fuente, true, TextAlignmentOptions.MidlineLeft);
+        textoTitulo = Texto(barra.transform, "Titulo", titulo, TamTitulo, Azul, fuente, true, TextAlignmentOptions.MidlineLeft);
         textoTitulo.textWrappingMode = TextWrappingModes.NoWrap;
         textoTitulo.overflowMode = TextOverflowModes.Ellipsis;
         textoTitulo.enableAutoSizing = true;
@@ -659,7 +669,7 @@ public static partial class UIRapida
 
         if (cerrar != null)
         {
-            Button b = BotonCerrar(barra.transform, cerrar, false);   // fondo blanco sobre la barra verde
+            Button b = BotonCerrar(barra.transform, cerrar, true);   // fondo FondoCampo sobre la barra blanca
             b.name = "Cerrar";
             Anclar((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f),
                    new Vector2(-Margen + Esp1, 0), new Vector2(ToqueMinimo, ToqueMinimo));

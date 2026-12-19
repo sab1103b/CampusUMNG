@@ -165,7 +165,7 @@ public partial class InterfazCampus
         he.childControlWidth = he.childControlHeight = true;
         he.childForceExpandWidth = he.childForceExpandHeight = false;
 
-        Image avatar = UIRapida.Panel("Avatar", encabezado, UIRapida.Menta);
+        Image avatar = UIRapida.Panel("Avatar", encabezado, UIRapida.AzulClaro);
         avatar.sprite = UIRapida.Circulo();
         avatar.preserveAspect = true;
         LayoutElement la = avatar.gameObject.AddComponent<LayoutElement>();
@@ -193,9 +193,9 @@ public partial class InterfazCampus
         linea.gameObject.AddComponent<LayoutElement>().preferredHeight = UIRapida.AltoSeparador;
 
         // Opciones
-        textoItemAdmin = ItemMenu(tarjeta.transform, "llave", "Modo administrador", UIRapida.Verde, UIRapida.Oscuro, fuente,
+        textoItemAdmin = ItemMenu(tarjeta.transform, "llave", "Modo administrador", UIRapida.Azul, UIRapida.Oscuro, fuente,
                                   () => { MostrarMenuPerfil(false); AbrirModoAdmin(); });
-        ItemMenu(tarjeta.transform, "inicio", "Menú principal", UIRapida.Verde, UIRapida.Oscuro, fuente,
+        ItemMenu(tarjeta.transform, "inicio", "Menú principal", UIRapida.Azul, UIRapida.Oscuro, fuente,
                  () => { CerrarCapasExcepto(Capa.Ninguna); ui.IrRaiz(PMenu); });
         itemSalir = ItemMenu(tarjeta.transform, "salir", "Cerrar sesión", UIRapida.Rojo, UIRapida.Rojo, fuente, () =>
         {
@@ -210,7 +210,7 @@ public partial class InterfazCampus
         zonaCerrarMenu.SetActive(false);
     }
 
-    // Fila del menú: ícono + texto; al tocarla se ilumina en menta
+    // Fila del menú: ícono + texto; al tocarla se ilumina en azul claro
     private static TMP_Text ItemMenu(Transform padre, string icono, string texto, Color colorIcono, Color colorTexto,
                                      TMP_FontAsset fuente, UnityAction accion)
     {
@@ -250,7 +250,8 @@ public partial class InterfazCampus
         LayoutRebuilder.ForceRebuildLayoutImmediate(tarjetaPerfil);
 
         Vector3[] c = esquinas;   // arreglo compartido (sin asignaciones)
-        ((RectTransform)btnPerfil.transform).GetWorldCorners(c);          // 3 = abajo-derecha
+        RectTransform ancla = enCalle100 && perfilCalle != null ? perfilCalle : (RectTransform)btnPerfil.transform;
+        ancla.GetWorldCorners(c);          // 3 = abajo-derecha (el botón de perfil de la sede visible)
         Vector3 local = padre.InverseTransformPoint(c[3]);
 
         float margen = UIRapida.Esp3;

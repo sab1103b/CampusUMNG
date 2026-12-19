@@ -16,7 +16,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class ControlesMapaEditor
 {
-    private static readonly Color Verde = UIRapida.Verde;   // #1c7126
+    private static readonly Color Azul = UIRapida.Azul;   // #043074
 
     [MenuItem("Campus/Agregar controles del mapa (mover y zoom)", false, 101)]
     private static void Agregar()
@@ -125,7 +125,7 @@ public static class ControlesMapaEditor
         tmp.font = fuente;
         tmp.text = texto;
         tmp.fontSize = tamano;
-        tmp.color = Verde;
+        tmp.color = Azul;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.fontStyle = FontStyles.Bold;   // como UIRapida.BotonRedondo
         tmp.raycastTarget = false;

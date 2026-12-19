@@ -122,17 +122,13 @@ public partial class InterfazCampus
             referenciaChips.GetWorldCorners(c);
             yArriba = Mathf.Min(yArriba, c[0].y);
         }
-        if (pildoraClima != null)
-        {
-            pildoraClima.GetWorldCorners(c);
-            yArriba = Mathf.Min(yArriba, c[0].y);
-        }
+        // (la burbuja del clima ya no cuelga del encabezado: va arriba a la izquierda del mapa, bajo la fila de accesos)
         if (selectorSedes != null)
         {
             var raiz = (RectTransform)selectorSedes.parent;
-            float minimo = UIRapida.AltoBarraSuperior + AltoSelector + UIRapida.ToqueMinimo;
+            float minimo = UIRapida.AltoBarraSuperior + UIRapida.Esp4 + 3 * AltoSelector;   // encabezado de Calle 100: barra, buscador y dos filas de botones
             yArriba = Mathf.Min(yArriba, raiz.TransformPoint(new Vector3(0, raiz.rect.yMax - minimo)).y);
-            if (reservarSelector) yArriba -= (AltoSelector + AltoPath) * selectorSedes.lossyScale.y;
+            if (reservarSelector) yArriba -= AltoPath * selectorSedes.lossyScale.y;
         }
         if (referenciaBarraRuta != null)
         {

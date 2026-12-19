@@ -6,7 +6,7 @@ using System.Text;
 
 /// <summary>
 /// Genera el PDF "Reporte de lugares más buscados" sin librerías externas
-/// Encabezado con banda verde institucional (#1c7126), periodo, total y tabla del ranking.
+/// Encabezado con banda azul institucional (#043074), periodo, total y tabla del ranking.
 /// Usa las fuentes estándar Helvetica con codificación WinAnsi (soporta tildes y ñ).
 /// </summary>
 public static class ReportePdf
@@ -18,8 +18,8 @@ public static class ReportePdf
     private static readonly string[] Encabezados = { "#", "Lugar", "Categoría", "Búsquedas" };
     private const float AltoFila = 22f;
 
-    // Verde institucional #1c7126 en RGB 0-1
-    private const string VerdePdf = "0.11 0.443 0.149";
+    // Azul institucional #043074 en RGB 0-1
+    private const string AzulPdf = "0.016 0.188 0.455";
 
     private static readonly string[] Meses =
     {
@@ -62,13 +62,13 @@ public static class ReportePdf
         foreach (float a in AnchosColumnas) anchoTabla += a;
         float x0 = (AnchoPagina - anchoTabla) / 2f;
 
-        // Banda verde con el título en blanco
-        s.Append($"{VerdePdf} rg 0 {N(AltoPagina - 100f)} {N(AnchoPagina)} 100 re f\n");
+        // Banda azul con el título en blanco
+        s.Append($"{AzulPdf} rg 0 {N(AltoPagina - 100f)} {N(AnchoPagina)} 100 re f\n");
         TextoCentrado(s, "Reporte de lugares más buscados", "F2", 20f, AnchoPagina / 2f, AltoPagina - 50f, "1 1 1");
         TextoCentrado(s, "Campus Conecta · UMNG Campus Cajicá", "F1", 11f, AnchoPagina / 2f, AltoPagina - 75f, "1 1 1");
 
         // Periodo y datos generales
-        TextoCentrado(s, periodo, "F2", 13f, AnchoPagina / 2f, 712f, VerdePdf);
+        TextoCentrado(s, periodo, "F2", 13f, AnchoPagina / 2f, 712f, AzulPdf);
         // Cultura invariante: con otra cultura '/' y ':' se cambian por los separadores del celular
         string generado = fecha.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
         Texto(s, $"Generado: {generado}   |   Total de búsquedas: {total.ToString(CultureInfo.InvariantCulture)}","F1", 10f, x0, 700f - 12f, "0.2 0.2 0.2");
@@ -98,8 +98,8 @@ public static class ReportePdf
         {
             float y = yTop - (f + 1) * AltoFila;   // borde inferior de la fila
 
-            // Fondo: verde en el encabezado, filas alternas gris claro
-            string fondo = f == 0 ? VerdePdf : (f % 2 == 0 ? "0.941 0.953 0.969" : null);
+            // Fondo: azul en el encabezado, filas alternas gris claro
+            string fondo = f == 0 ? AzulPdf : (f % 2 == 0 ? "0.941 0.953 0.969" : null);
             if (fondo != null) s.Append($"{fondo} rg {N(x0)} {N(y)} {N(anchoTabla)} {N(AltoFila)} re f\n");
 
             string fuente = f == 0 ? "F2" : "F1";

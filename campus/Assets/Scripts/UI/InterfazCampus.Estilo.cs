@@ -58,8 +58,9 @@ public partial class InterfazCampus
             Image fondo = buscador.targetGraphic as Image;
             if (fondo != null)
             {
-                fondo.color = UIRapida.Superficie;
+                fondo.color = UIRapida.FondoCampo;   // distinto del blanco del encabezado: se nota que es un recuadro
                 buscador.targetGraphic = ElevarConSombra(fondo, UIRapida.RadioPildora);   // flota sobre el mapa
+                UIRapida.IndicadorFoco(buscador, null, UIRapida.RadioPildora);            // contorno BordeCampo (Azul con foco)
             }
             if (buscador.placeholder is TMP_Text ayuda)
             {
@@ -72,12 +73,23 @@ public partial class InterfazCampus
                 buscador.textComponent.color = UIRapida.Oscuro;
                 AjustarTextoCampo((RectTransform)buscador.textComponent.rectTransform);
             }
-            buscador.caretColor = UIRapida.Verde;
+            buscador.caretColor = UIRapida.Azul;
             buscador.customCaretColor = true;
             buscador.selectionColor = UIRapida.SeleccionTexto;
+
+            // Lupa: ícono propio en trazo azul (el PNG de la escena era una mancha oscura poco legible)
+            Canvas lienzoBuscador = buscador.GetComponentInParent<Canvas>(true);
+            Transform lupa = lienzoBuscador != null ? BuscarHijo(lienzoBuscador.rootCanvas.transform, "IconoLupa") : null;
+            if (lupa != null && lupa.GetComponentInChildren<Image>(true) is Image imgLupa)   // en la escena la imagen es un hijo de "IconoLupa"
+            {
+                imgLupa.sprite = UIRapida.Icono("lupa");
+                imgLupa.color = UIRapida.Azul;
+                imgLupa.preserveAspect = true;
+                imgLupa.raycastTarget = false;
+            }
         }
 
-        // ---------- Categorías: chips con esquinas redondeadas (RadioEtiqueta, decisión del dueño); la activa en verde ----------
+        // ---------- Categorías: chips con esquinas redondeadas (RadioEtiqueta, decisión del dueño); la activa en amarillo (acento de la marca sobre el encabezado azul) ----------
         chipsEstilo.Clear();
         if (chips != null)
         {
@@ -112,14 +124,14 @@ public partial class InterfazCampus
         }
         if (textoSinResultados != null) textoSinResultados.color = UIRapida.Gris;   // contraste ≥ 4,5:1 (la escena daba 4,1:1)
 
-        // ---------- "Explorar campus": píldora verde sin marco ----------
+        // ---------- "Explorar campus": píldora azul sin marco ----------
         if (btnExplorarAbajo != null) EstiloBotonPrincipal(btnExplorarAbajo, fuente);
 
         // ---------- Clima: píldora blanca con sombra (temperatura + descripción) ----------
         PrepararPildoraClima();
 
         // ---------- Barra de ruta: tarjeta en RutaColor (el azul de la línea de ruta y del halo de tu posición;
-        // el pin de destino va en DestinoColor, verde) ----------
+        // el pin de destino va en DestinoColor, azul) ----------
         if (barraRuta != null)
         {
             Image fondo = barraRuta.GetComponent<Image>();
@@ -135,7 +147,7 @@ public partial class InterfazCampus
 
             if (barraRuta.transform.Find("IconoRuta") == null)
             {
-                Image icono = UIRapida.Panel("IconoRuta", barraRuta.transform, UIRapida.SobreColor);
+                Image icono = UIRapida.Panel("IconoRuta", barraRuta.transform, UIRapida.RutaColor);
                 icono.sprite = UIRapida.Icono("ruta");
                 icono.preserveAspect = true;
                 icono.raycastTarget = false;
@@ -145,7 +157,7 @@ public partial class InterfazCampus
             }
             if (fondo != null)
             {
-                fondo.color = UIRapida.RutaColor;   // texto e ícono blancos encima: 4,94:1
+                fondo.color = UIRapida.SuperficieOpaca;   // tarjeta blanca; ícono Azul y texto Oscuro encima
                 ElevarConSombra(fondo, UIRapida.RadioTarjeta);   // cara y sombra detrás del ícono (fuera del layout)
             }
 
@@ -156,7 +168,7 @@ public partial class InterfazCampus
                 textoRuta.fontSizeMin = UIRapida.TamSecundario;
                 textoRuta.fontSizeMax = UIRapida.TamCuerpo;
                 textoRuta.lineSpacing = 0f;
-                textoRuta.color = UIRapida.SobreColor;
+                textoRuta.color = UIRapida.Oscuro;
                 // Una indicación larga no desborda la barra (alto AltoBarraRuta): como máximo 4 renglones y "…"
                 textoRuta.textWrappingMode = TextWrappingModes.Normal;
                 textoRuta.overflowMode = TextOverflowModes.Ellipsis;
@@ -168,16 +180,16 @@ public partial class InterfazCampus
 
         if (btnTerminarRuta != null)
         {
-            // Píldora blanca con texto RutaColor sobre la barra azul (4,94:1)
+            // Píldora Amarillo con texto Azul (7,7:1) sobre la tarjeta blanca
             Image fondo = btnTerminarRuta.targetGraphic as Image;
-            if (fondo != null) { UIRapida.Redondear(fondo, UIRapida.RadioPildora); fondo.color = UIRapida.SuperficieOpaca; }
-            UIRapida.EstadosBotonClaro(btnTerminarRuta);
+            if (fondo != null) { UIRapida.Redondear(fondo, UIRapida.RadioPildora); fondo.color = UIRapida.Primario; }
+            UIRapida.EstadosBoton(btnTerminarRuta);
             LayoutElement le = btnTerminarRuta.GetComponent<LayoutElement>();
             if (le != null) { le.preferredWidth = UIRapida.AnchoBotonTerminar; le.preferredHeight = UIRapida.ToqueMinimo; }
             TMP_Text t = UIRapida.TextoDe(btnTerminarRuta);
             if (t != null)
             {
-                t.color = UIRapida.RutaColor;
+                t.color = UIRapida.SobrePrimario;
                 UIRapida.Peso(t, true);
                 t.enableAutoSizing = true;
                 t.fontSizeMin = UIRapida.TamSecundario;
@@ -189,13 +201,13 @@ public partial class InterfazCampus
         FondoEncabezado();
     }
 
-    // Alfa del fondo verde del encabezado del mapa: se ve el mapa detrás, pero el texto blanco se lee bien
-    private const float AlfaFondoEncabezado = 0.88f;   // blanco sobre Verde al 88 % ≈ 5,4:1
+    // Alfa del fondo azul del encabezado del mapa: se ve el mapa detrás, pero el texto blanco se lee bien
+    private const float AlfaFondoEncabezado = 0.94f;   // blanco casi opaco: Azul/Oscuro encima se leen ≥ 9:1 sobre el mapa
 
     /// <summary>
-    /// Contenedor verde translúcido detrás del encabezado del mapa (título, clima, perfil, buscador y categorías).
+    /// Contenedor blanco casi opaco detrás del encabezado del mapa (título, clima, perfil, buscador y categorías).
     /// Va como primer hijo del contenedor común (detrás de todo) y llega hasta un poco debajo de las categorías.
-    /// Los títulos de la escena ("Campus Conecta", "UMNG · Campus Cajicá") pasan a blanco para leerse sobre el verde.
+    /// Los títulos de la escena ("Campus Conecta", "UMNG · Campus Cajicá") pasan a Azul y Gris sobre el blanco.
     /// </summary>
     private void FondoEncabezado()
     {
@@ -211,7 +223,7 @@ public partial class InterfazCampus
 
         // Ocupa todo el contenedor del encabezado (no depende de medir: el panel del mapa empieza inactivo y sin layout).
         // Arriba sube RadioTarjeta (solo se ven redondeadas las esquinas de abajo) y abajo deja Esp2 de aire bajo las categorías.
-        Image fondo = UIRapida.Panel("FondoEncabezado", raiz, UIRapida.ConAlfa(UIRapida.Verde, AlfaFondoEncabezado));
+        Image fondo = UIRapida.Panel("FondoEncabezado", raiz, UIRapida.ConAlfa(UIRapida.SuperficieOpaca, AlfaFondoEncabezado));
         fondo.raycastTarget = false;
         UIRapida.Redondear(fondo, UIRapida.RadioTarjeta);
         RectTransform rt = fondo.rectTransform;
@@ -222,35 +234,102 @@ public partial class InterfazCampus
         fondo.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         rt.SetAsFirstSibling();   // detrás del título, el clima, el perfil, el buscador y las categorías
 
-        // Títulos del encabezado en blanco (en verde sobre verde no se leerían) y más grandes:
+        // Títulos del encabezado en Azul (título) y Gris (subtítulo) sobre el fondo blanco, y más grandes:
         // "Campus Conecta" como título de pantalla y "UMNG · Campus Cajicá" como subtítulo
+        TMP_Text tituloEnc = null, subtituloEnc = null;
         foreach (TMP_Text t in raiz.GetComponentsInChildren<TMP_Text>(true))
         {
             string s = t.text != null ? t.text.Trim() : "";
             if (s == EscenaTituloApp)
             {
-                t.color = UIRapida.SobreColor;
+                t.color = UIRapida.Azul;
                 UIRapida.Peso(t, true);
-                t.enableAutoSizing = true;
-                t.fontSizeMin = UIRapida.TamTitulo;
-                t.fontSizeMax = UIRapida.TamTituloPantalla;
-                t.textWrappingMode = TextWrappingModes.NoWrap;
+                EstiloTituloEncabezado(t, UIRapida.TamTituloPantalla, true, TextAlignmentOptions.BottomLeft);   // idéntico al de Calle 100
+                tituloEnc = t;
             }
             else if (s.StartsWith("UMNG", StringComparison.Ordinal))
             {
-                t.color = UIRapida.SobreColor;
-                UIRapida.PesoMedio(t);
-                t.enableAutoSizing = true;
-                t.fontSizeMin = UIRapida.TamCuerpo;
-                t.fontSizeMax = UIRapida.TamSubtitulo;
-                t.textWrappingMode = TextWrappingModes.NoWrap;
+                t.color = UIRapida.Gris;
+                EstiloTituloEncabezado(t, UIRapida.TamSubtitulo, false, TextAlignmentOptions.TopLeft);
+                subtituloEnc = t;
             }
         }
+        ColocarMarcaEncabezado(raiz, tituloEnc, subtituloEnc);
 
         MoverClimaBajoEncabezado(raiz);
     }
 
-    // El clima sale del encabezado (sobre el verde se perdía) y queda centrado justo debajo del contenedor verde
+    /// <summary>
+    /// Pone título, subtítulo y avatar del encabezado de Cajicá EXACTAMENTE como en Calle 100: una fila de AltoBarraSuperior
+    /// con "Campus Conecta" (55 % superior) y el subtítulo (45 % inferior) a la izquierda y el avatar a la derecha.
+    /// Se sacan del diseño de la escena (grupos de layout) y se anclan a mano; arriba queda el mismo aire (Esp4).
+    /// </summary>
+    private void ColocarMarcaEncabezado(RectTransform raiz, TMP_Text titulo, TMP_Text subtitulo)
+    {
+        if (titulo == null || subtitulo == null || btnPerfil == null) return;
+        Transform fila = titulo.transform;
+        while (fila != null && fila.parent != raiz) fila = fila.parent;   // hijo de la raíz que contiene los títulos
+        RectTransform filaRt = fila as RectTransform;
+        if (filaRt == null) return;
+
+        RectTransform marca = UIRapida.Rect("MarcaEncabezado", filaRt);
+        marcaCajica = marca;
+        subtituloCajica = subtitulo;
+        UIRapida.Estirar(marca);
+        marca.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        FijarAltoFila(filaRt, UIRapida.AltoBarraSuperior);
+
+        // Aire arriba: el separador vacío que traía la escena queda en Esp4, como en Calle 100
+        foreach (Transform h in raiz)
+            if (h.name == "GameObject" && h.GetComponentInChildren<TMP_Text>(true) == null &&
+                h.GetComponentInChildren<Button>(true) == null)
+                FijarAltoFila(h as RectTransform, UIRapida.Esp4);
+
+        titulo.transform.SetParent(marca, false);
+        RectTransform rt = titulo.rectTransform;
+        rt.anchorMin = new Vector2(0, 0.45f); rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(UIRapida.Margen, 0); rt.offsetMax = new Vector2(-200, 0);
+        subtitulo.transform.SetParent(marca, false);
+        rt = subtitulo.rectTransform;
+        rt.anchorMin = Vector2.zero; rt.anchorMax = new Vector2(1, 0.45f);
+        rt.offsetMin = new Vector2(UIRapida.Margen, 0); rt.offsetMax = new Vector2(-200, 0);
+
+        RectTransform avatar = (RectTransform)btnPerfil.transform;
+        avatar.SetParent(marca, false);
+        avatar.anchorMin = avatar.anchorMax = new Vector2(1, 0.5f);
+        avatar.pivot = new Vector2(1, 0.5f);
+        avatar.anchoredPosition = new Vector2(-UIRapida.Esp3, 0);
+        avatar.sizeDelta = new Vector2(UIRapida.TamBotonMapa, UIRapida.TamBotonMapa);
+        avatar.localScale = Vector3.one;
+        LayoutElement le = avatar.GetComponent<LayoutElement>();
+        if (le != null) le.ignoreLayout = true;
+    }
+
+    // Mismo estilo que los textos del encabezado de Calle 100: Roboto, sin espaciado raro, tamaño fijo y sin ajuste automático
+    private static void EstiloTituloEncabezado(TMP_Text t, float tam, bool negrita, TextAlignmentOptions alineacion)
+    {
+        TMP_FontAsset f = UIRapida.FuenteDe(null, negrita);
+        if (f != null) t.font = f;
+        t.fontStyle = negrita ? FontStyles.Bold : FontStyles.Normal;
+        t.enableAutoSizing = false;
+        t.fontSize = tam;
+        t.characterSpacing = 0f;
+        t.wordSpacing = 0f;
+        t.lineSpacing = 0f;
+        t.alignment = alineacion;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.overflowMode = TextOverflowModes.Overflow;
+    }
+
+    private static void FijarAltoFila(RectTransform fila, float alto)
+    {
+        if (fila == null) return;
+        LayoutElement le = fila.GetComponent<LayoutElement>();
+        if (le == null) le = fila.gameObject.AddComponent<LayoutElement>();
+        le.minHeight = le.preferredHeight = alto;
+    }
+
+    // El clima sale del encabezado (sobre el azul se perdía) y queda centrado justo debajo del contenedor azul
     private RectTransform encabezadoClima;
 
     private void MoverClimaBajoEncabezado(RectTransform encabezado)
@@ -264,7 +343,7 @@ public partial class InterfazCampus
         le.ignoreLayout = true;
         zona.anchorMin = zona.anchorMax = new Vector2(0.5f, 0f);
         zona.pivot = new Vector2(0.5f, 1f);
-        // El fondo verde baja Esp2 bajo las categorías; la burbuja queda Esp2 más abajo, sobre el mapa
+        // El fondo azul baja Esp2 bajo las categorías; la burbuja queda Esp2 más abajo, sobre el mapa
         zona.anchoredPosition = new Vector2(0f, -2f * UIRapida.Esp2);
         zona.SetAsLastSibling();
         AjustarPildoraClima();
@@ -291,7 +370,7 @@ public partial class InterfazCampus
             {
                 if (t.text == LemaMenu) lema = true;
                 else if (t.text.Contains(EscenaLemaViejo1) || t.text.Contains(EscenaLemaViejo2)) { t.text = LemaMenu; lema = true; }
-                if (t.text.Trim() == EscenaTituloApp) { t.color = UIRapida.Verde; titulo = true; }
+                if (t.text.Trim() == EscenaTituloApp) { t.color = UIRapida.Azul; titulo = true; }
             }
             if (!lema) AvisarFaltaEnEscena(EscenaLemaViejo2, "el lema con tildes");
             if (!titulo) AvisarFaltaEnEscena(EscenaTituloApp, "el color del título");
@@ -345,11 +424,11 @@ public partial class InterfazCampus
 
         if (btnModoAdmin != null)
         {
-            EstiloBotonPrincipal(btnModoAdmin, fuente, UIRapida.Menta);
+            EstiloBotonPrincipal(btnModoAdmin, fuente, UIRapida.AzulClaro);
             TMP_Text t = UIRapida.TextoDe(btnModoAdmin);
-            if (t != null) t.color = UIRapida.SobreMenta;   // sobre Menta el verde normal no da contraste
+            if (t != null) t.color = UIRapida.SobreAzulClaro;   // sobre AzulClaro: SobreAzulClaro (7,2:1)
             PesoBotonSecundario(btnModoAdmin);
-            IconoEnBoton(btnModoAdmin, "llave", UIRapida.SobreMenta);
+            IconoEnBoton(btnModoAdmin, "llave", UIRapida.SobreAzulClaro);
         }
 
         if (btnCerrarSesion != null)
@@ -364,7 +443,7 @@ public partial class InterfazCampus
 
     /// <summary>
     /// Color que se ve detrás del centro de <paramref name="t"/>: mezcla (alfa sobre alfa, en orden de dibujo) de
-    /// las imágenes activas del mismo canvas que se dibujan antes y lo cubren (en el menú: el verde menta, el mapa
+    /// las imágenes activas del mismo canvas que se dibujan antes y lo cubren (en el menú: el azul claro, el mapa
     /// tenue y el velo oscuro de "Fondo"). Una imagen con textura cuenta como su tinte por el gris medio de la
     /// textura (GrisMedioTextura): el fondo del menú es un mapa claro y casi uniforme a la escala de la esquina.
     /// Sin nada detrás: blanco.
@@ -480,9 +559,9 @@ public partial class InterfazCampus
     }
 
     /// <summary>
-    /// Botón principal del diseño como píldora (verde por defecto): sin marcos internos, texto blanco en negrita.
-    /// <paramref name="colorFondo"/> = null o Verde: acción principal (oscurece al presionar);
-    /// otro color (Menta, Superficie…): estados claros (PresionadoClaro), para que ningún botón claro se agrise.
+    /// Botón principal del diseño como píldora (azul por defecto): sin marcos internos, texto blanco en negrita.
+    /// <paramref name="colorFondo"/> = null o Azul: acción principal (oscurece al presionar);
+    /// otro color (AzulClaro, Superficie…): estados claros (PresionadoClaro), para que ningún botón claro se agrise.
     /// </summary>
     private static void EstiloBotonPrincipal(Button b, TMP_FontAsset fuente, Color? colorFondo = null)
     {
@@ -491,10 +570,11 @@ public partial class InterfazCampus
         if (fondo == null) return;
 
         UIRapida.RedondearPildora(fondo);   // píldora real: radio = mitad del alto actual (también 112 de AltoBotonPrincipal)
-        Color c = colorFondo.HasValue ? colorFondo.Value : UIRapida.Verde;
+        Color c = colorFondo.HasValue ? colorFondo.Value : UIRapida.Primario;
+        Color colorTexto = c == UIRapida.Primario ? UIRapida.SobrePrimario : UIRapida.SobreColor;
         fondo.color = c;
-        if (c == UIRapida.Verde) UIRapida.EstadosBoton(b);   // oscurece al presionar, igual en todos los botones de color sólido
-        else UIRapida.EstadosBotonClaro(b);                  // fondo claro: tinte verdoso perceptible al presionar
+        if (c == UIRapida.Primario) UIRapida.EstadosBoton(b);   // oscurece al presionar, igual en todos los botones de color sólido
+        else UIRapida.EstadosBotonClaro(b);                  // fondo claro: tinte azulado perceptible al presionar
         foreach (Transform hijo in b.transform)
             if (hijo.GetComponent<TMP_Text>() == null && hijo.GetComponent<Text>() == null)
                 hijo.gameObject.SetActive(false);   // marcos e íconos del diseño (el texto, TMP o antiguo, se conserva)
@@ -502,7 +582,7 @@ public partial class InterfazCampus
         TMP_Text t = UIRapida.TextoDe(b);
         if (t != null)
         {
-            t.color = UIRapida.SobreColor;
+            t.color = colorTexto;
             UIRapida.Peso(t, true);   // acción principal: Roboto Bold real
             // Botones en tipo oración: el espaciado solo quedaría para un texto en MAYÚSCULAS
             t.characterSpacing = EsMayusculas(t.text) ? UIRapida.EspaciadoMayusculas : 0f;
@@ -512,14 +592,14 @@ public partial class InterfazCampus
         Text antiguo = b.GetComponentInChildren<Text>(true);
         if (antiguo != null)
         {
-            antiguo.color = UIRapida.SobreColor;
+            antiguo.color = colorTexto;
             antiguo.fontStyle = FontStyle.Bold;   // respaldo si Roboto Bold no carga (negrita sintética)
             antiguo.fontSize = Mathf.RoundToInt(UIRapida.TamCuerpo);
             UIRapida.FuenteLegacyEn(antiguo, true);
         }
     }
 
-    /// <summary>Botón secundario con la forma del principal (Menta o blanco): texto en Roboto Medium.</summary>
+    /// <summary>Botón secundario con la forma del principal (AzulClaro o blanco): texto en Roboto Medium.</summary>
     private static void PesoBotonSecundario(Button b)
     {
         TMP_Text t = UIRapida.TextoDe(b);
@@ -555,7 +635,7 @@ public partial class InterfazCampus
         !string.IsNullOrEmpty(texto) && texto == texto.ToUpperInvariant() && texto != texto.ToLowerInvariant();
 
     // Estilo único de selección (UIRapida.MarcarSeleccion): la categoría elegida en SeleccionadoFondo/Texto
-    // (Verde, texto Bold); las demás en NoSeleccionadoFondo/Texto (Menta/SobreMenta, Medium)
+    // (Azul, texto Bold); las demás en NoSeleccionadoFondo/Texto (AzulClaro/SobreAzulClaro, Medium)
     private void ActualizarChips()
     {
         string activa = categoriaFiltro == "*" ? "todos" : IndiceBusqueda.Normalizar(categoriaFiltro);
@@ -564,7 +644,8 @@ public partial class InterfazCampus
         foreach (var (boton, fondo, texto, categoria) in chipsEstilo)
         {
             bool sel = hayLista && categoriaFiltro != null && IndiceBusqueda.Normalizar(categoria) == activa;
-            if (boton != null) { UIRapida.MarcarSeleccion(boton, sel); continue; }
+            // Chip activo: Amarillo con texto Azul (7,7:1), el patrón de umng.edu.co (botón amarillo, letra azul)
+            if (boton != null) { UIRapida.MarcarSeleccion(boton, sel, UIRapida.Amarillo, UIRapida.Azul); continue; }
             fondo.color = sel ? UIRapida.SeleccionadoFondo : UIRapida.NoSeleccionadoFondo;
             texto.color = sel ? UIRapida.SeleccionadoTexto : UIRapida.NoSeleccionadoTexto;
             if (sel) UIRapida.Peso(texto, true); else UIRapida.PesoMedio(texto);
@@ -628,12 +709,12 @@ public partial class InterfazCampus
         pildoraClima = UIRapida.Rect("PildoraClima", zona);
         pildoraClima.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
         UIRapida.Anclar(pildoraClima, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero,
-                        new Vector2(0f, UIRapida.TamSubtitulo + 2f * UIRapida.Esp2));
+                        new Vector2(0f, AltoInterruptor));   // el mismo alto y redondeado que el interruptor 2D/3D
         Image cara = UIRapida.Panel("Cara", pildoraClima, UIRapida.Superficie);
-        UIRapida.Redondear(cara, UIRapida.RadioPildora);
+        UIRapida.Redondear(cara, AltoInterruptor / 2f);
         cara.raycastTarget = false;
         UIRapida.Estirar(cara.rectTransform);
-        UIRapida.SombraComoHija(pildoraClima, UIRapida.RadioPildora);   // queda como primer hijo, detrás de la cara
+        UIRapida.SombraComoHija(pildoraClima, AltoInterruptor / 2f);   // queda como primer hijo, detrás de la cara
         pildoraClima.SetAsFirstSibling();
         AjustarPildoraClima();
     }
@@ -645,6 +726,8 @@ public partial class InterfazCampus
         RectTransform zona = (RectTransform)pildoraClima.parent;
         // Ya movida bajo el encabezado, el ancho disponible es el del encabezado (la fila mide lo que la burbuja)
         float anchoBase = encabezadoClima != null ? encabezadoClima.rect.width - 2f * UIRapida.Margen : zona.rect.width;
+        if (encabezadoClima == selectorSedes && selectorSedes != null)   // comparte la línea con el interruptor 2D/3D
+            anchoBase -= AnchoInterruptor + UIRapida.Esp3;
         if (anchoBase < UIRapida.AnchoModal / 2f) anchoBase = UIRapida.AnchoModal;   // panel aún sin layout (inactivo): ancho razonable
         float disponible = Mathf.Max(0f, anchoBase - 2f * UIRapida.Esp3 - UIRapida.Esp1);
         float wTemp = Mathf.Ceil(climaTemperatura.GetPreferredValues(climaTemperatura.text).x);

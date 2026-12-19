@@ -181,7 +181,7 @@ public partial class InterfazCampus
         desplegar.targetGraphic = fondo;
         UIRapida.EstadosBotonClaro(desplegar);   // fondo claro (FondoCampo): tinte PresionadoClaro al presionar
 
-        Image icono = UIRapida.Panel("Icono", fondo.transform, UIRapida.Verde);
+        Image icono = UIRapida.Panel("Icono", fondo.transform, UIRapida.Azul);
         icono.sprite = UIRapida.Icono("capas");
         icono.preserveAspect = true;
         icono.raycastTarget = false;
@@ -189,10 +189,10 @@ public partial class InterfazCampus
                         new Vector2(UIRapida.Margen, 0), new Vector2(UIRapida.TamIconoBoton, UIRapida.TamIconoBoton));
 
         bloque.texto = UIRapida.Texto(fondo.transform, "Texto", "", UIRapida.TamSecundario,
-                                      UIRapida.Verde, fuente, true, TextAlignmentOptions.MidlineLeft);
+                                      UIRapida.Azul, fuente, true, TextAlignmentOptions.MidlineLeft);
         UIRapida.Estirar((RectTransform)bloque.texto.transform, UIRapida.Margen + UIRapida.TamIconoBoton + UIRapida.Esp3, 0, UIRapida.ToqueMinimo, 0);
 
-        Image flecha = UIRapida.Panel("Flecha", fondo.transform, UIRapida.Verde);
+        Image flecha = UIRapida.Panel("Flecha", fondo.transform, UIRapida.Azul);
         flecha.sprite = UIRapida.Icono("abajo");
         flecha.preserveAspect = true;
         flecha.raycastTarget = false;
@@ -232,8 +232,8 @@ public partial class InterfazCampus
         fondo.raycastTarget = false;
         FijarAlto(fondo.rectTransform, ancho, AltoFilaServicio);
 
-        // Línea menta de sangría: deja claro que pertenece al lugar de arriba
-        Image guia = UIRapida.Panel("Guia", fondo.transform, UIRapida.Menta);
+        // Línea azul claro de sangría: deja claro que pertenece al lugar de arriba
+        Image guia = UIRapida.Panel("Guia", fondo.transform, UIRapida.AzulClaro);
         guia.raycastTarget = false;
         UIRapida.Anclar(guia.rectTransform, new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 0.5f),
                         new Vector2(UIRapida.Esp3, 0), new Vector2(AnchoGuia, -UIRapida.Margen));
@@ -250,7 +250,7 @@ public partial class InterfazCampus
         sub.overflowMode = TextOverflowModes.Ellipsis;
         UIRapida.Estirar((RectTransform)sub.transform, SangriaServicio, UIRapida.Esp2, AnchoAccionServicio * 2 + UIRapida.Esp2, AltoFilaServicio * 0.5f + MedioRenglon);
 
-        Button editar = AccionServicio(fondo.transform, "Editar", "lapiz", UIRapida.Verde, fuente, -(AnchoAccionServicio + UIRapida.Esp1), AnchoAccionServicio);
+        Button editar = AccionServicio(fondo.transform, "Editar", "lapiz", UIRapida.Azul, fuente, -(AnchoAccionServicio + UIRapida.Esp1), AnchoAccionServicio);
         Button eliminar = AccionServicio(fondo.transform, "Eliminar", "basura", UIRapida.Rojo, fuente, -UIRapida.Esp1, AnchoAccionServicio);
         editar.onClick.AddListener(() => { if (f.servicio != null) AbrirServicioAdmin(f.servicio); });
         eliminar.onClick.AddListener(() => { if (f.servicio != null) PedirEliminarServicio(f.servicio); });
@@ -274,7 +274,7 @@ public partial class InterfazCampus
                         new Vector2(x, 0), new Vector2(ancho, AltoFilaServicio - UIRapida.Esp2));
         Button b = area.gameObject.AddComponent<Button>();
         b.targetGraphic = area;
-        UIRapida.EstadosTransparente(b);   // PresionadoClaro: perceptible y el texto rojo/verde sigue legible
+        UIRapida.EstadosTransparente(b);   // PresionadoClaro: perceptible y el texto rojo/azul sigue legible
 
         Image ic = UIRapida.Panel("Icono", area.transform, color);
         ic.sprite = UIRapida.Icono(icono);
@@ -402,14 +402,14 @@ public partial class InterfazCampus
     private static string Tendencia(int actual, int anterior)
     {
         int dif = actual - anterior;
-        if (anterior == 0 && actual > 0) return $"<color={HexVerde}>Nuevo</color>";
-        if (dif > 0) return $"<color={HexVerde}>Sube +{dif}</color>";
+        if (anterior == 0 && actual > 0) return $"<color={HexAzul}>Nuevo</color>";
+        if (dif > 0) return $"<color={HexAzul}>Sube +{dif}</color>";
         if (dif < 0) return $"<color={HexRojo}>Baja {dif}</color>";
         return $"<color={HexGris}>Igual</color>";
     }
 
     // Colores de la paleta (UIRapida) para texto enriquecido
-    private static readonly string HexVerde = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.Verde);
+    private static readonly string HexAzul = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.Azul);
     private static readonly string HexRojo = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.Rojo);
     private static readonly string HexGris = "#" + ColorUtility.ToHtmlStringRGB(UIRapida.Gris);
 }

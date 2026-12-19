@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// UIRapida (modal de confirmación): velo FueraDeZona (tocarlo = cancelar) + tarjeta centrada con TituloModal,
-/// texto Gris, botón secundario (Menta) y botón de acción (Rojo si es destructiva, Verde si no).
+/// texto Gris, botón secundario (AzulClaro) y botón de acción (Rojo si es destructiva, Azul si no).
 /// Mismo diseño que el "¿Descartar los cambios?" del formulario y la confirmación de InterfazCampus.
 /// </summary>
 public static partial class UIRapida
@@ -16,7 +16,7 @@ public static partial class UIRapida
     /// antes de ZonaSegura.En: el velo queda fuera de la zona segura y cubre también las franjas).
     /// Se muestra con <see cref="ModalConfirmacion.Mostrar"/>. Confirmar cierra al instante y llama a "alConfirmar";
     /// Cancelar, tocar el velo o Atrás (<see cref="ModalConfirmacion.ManejarAtras"/>) cierran con fundido y llaman a "alCancelar".
-    /// "soloInformar" = aviso de solo lectura (p. ej. términos de uso): sin Cancelar y con un único botón Verde
+    /// "soloInformar" = aviso de solo lectura (p. ej. términos de uso): sin Cancelar y con un único botón Azul
     /// ("Entendido" si textoConfirmar es null). Se puede cambiar después con <see cref="ModalConfirmacion.Configurar"/>.
     /// </summary>
     public static ModalConfirmacion ModalConfirmar(Transform padre, string titulo, string texto,
@@ -71,7 +71,7 @@ public static partial class UIRapida
 
         m.BotonCancelar = BotonSecundario(fila, "Cancelar", string.IsNullOrEmpty(textoCancelar) ? "Cancelar" : textoCancelar,
                                           m.Cancelar, TamCuerpo, fuente);
-        m.BotonConfirmar = Boton(fila, "Confirmar", "", TamCuerpo, Verde, SobreColor, fuente, m.Confirmar);
+        m.BotonConfirmar = Boton(fila, "Confirmar", "", TamCuerpo, Primario, SobrePrimario, fuente, m.Confirmar);
         RedondearPildora((Image)m.BotonConfirmar.targetGraphic);
         foreach (Button b in new[] { m.BotonCancelar, m.BotonConfirmar })
         {
@@ -198,12 +198,12 @@ public static partial class UIRapida
         internal UnityAction alConfirmar, alCancelar;
         private Coroutine anim;
 
-        /// <summary>true = aviso de solo lectura: sin Cancelar y con un único botón Verde.</summary>
+        /// <summary>true = aviso de solo lectura: sin Cancelar y con un único botón Azul.</summary>
         public bool SoloInformar { get; private set; }
 
         /// <summary>
-        /// Cambia los botones: textos (null = se conserva), color de la acción (Rojo si "destructivo", si no Verde) y el
-        /// modo "soloInformar" (oculta Cancelar; el botón queda Verde y dice "Entendido" si "textoConfirmar" es null).
+        /// Cambia los botones: textos (null = se conserva), color de la acción (Rojo si "destructivo", si no Primario) y el
+        /// modo "soloInformar" (oculta Cancelar; el botón queda Primario y dice "Entendido" si "textoConfirmar" es null).
         /// </summary>
         public void Configurar(string textoCancelar, string textoConfirmar, bool destructivo, bool soloInformar)
         {
@@ -221,10 +221,10 @@ public static partial class UIRapida
                 if (textoConfirmar != null) t.text = textoConfirmar;
                 else if (soloInformar) t.text = "Entendido";
                 else if (string.IsNullOrEmpty(t.text)) t.text = "Aceptar";
-                t.color = SobreColor;
+                t.color = destructivo && !soloInformar ? SobreColor : SobrePrimario;
             }
             if (BotonConfirmar.targetGraphic != null)
-                BotonConfirmar.targetGraphic.color = destructivo && !soloInformar ? Rojo : Verde;
+                BotonConfirmar.targetGraphic.color = destructivo && !soloInformar ? Rojo : Primario;
         }
 
         /// <summary>Visible (aunque se esté cerrando).</summary>

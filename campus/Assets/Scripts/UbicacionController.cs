@@ -362,8 +362,7 @@ public partial class UbicacionController : MonoBehaviour
     }
 
     // Colores del "Tú estás aquí" por código (no dependen del material que traiga la escena): el cuerpo del
-    // marcador (renderers en la raíz) en UIRapida.RutaColor (el azul de "tú" y de la ruta, distinto del verde
-    // del destino); las piezas hijas (la flecha de rumbo) en UIRapida.SobreColor, para que se lean sobre el
+    // marcador (renderers en la raíz) en UIRapida.RutaColor (el azul de "tú" y de la ruta); las piezas hijas (la flecha de rumbo) en UIRapida.SobreColor, para que se lean sobre el
     // cuerpo azul; y un anillo blanco plano debajo, algo más ancho que el marcador, que hace de borde sobre el
     // mapa. Se llama una vez en Start.
     private const float FactorAnilloMarcador = 1.35f;   // diámetro del anillo / ancho del marcador

@@ -155,8 +155,8 @@ public partial class FormularioLugarMapa : MonoBehaviour
         if (mapa != null) mapa.OnInitialized += f.AlIniciarMapa;
         if (admin != null) admin.SesionCambiada += f.AlCambiarSesion;
         f.Construir();
-        // Contenido dentro de la zona segura; franja de la cámara en verde (barra) y la de gestos en blanco (tarjeta)
-        ZonaSegura.En(go, UIRapida.Verde, UIRapida.SuperficieOpaca);
+        // Contenido dentro de la zona segura; franja de la cámara en azul (barra) y la de gestos en blanco (tarjeta)
+        ZonaSegura.En(go, UIRapida.Azul, UIRapida.SuperficieOpaca);
         UIRapida.AplicarFuentes(go.transform);   // Roboto (Regular/Medium/Bold reales); ver UIRapida.Tipografia
         return f;
     }

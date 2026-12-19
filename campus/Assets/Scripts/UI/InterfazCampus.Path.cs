@@ -185,20 +185,21 @@ public partial class InterfazCampus
                                   : selectorSedes.parent;
         ventanaPath = UIRapida.Panel("CampusPath", raiz, UIRapida.SuperficieOpaca).rectTransform;
         UIRapida.Estirar(ventanaPath);
-        var barra = UIRapida.Panel("Cabecera", ventanaPath, UIRapida.Verde).rectTransform;
+        var barra = UIRapida.Panel("Cabecera", ventanaPath, UIRapida.SuperficieOpaca).rectTransform;
+        UIRapida.LineaAcento(barra);
         UIRapida.Anclar(barra, Vector2.up, Vector2.one, Vector2.up, Vector2.zero, new Vector2(0,142));
-        var nombre = UIRapida.Texto(barra,"Seccion",titulo,48,UIRapida.SobreColor,null,true);
+        var nombre = UIRapida.Texto(barra,"Seccion",titulo,48,UIRapida.Azul,null,true);
         UIRapida.Estirar(nombre.rectTransform,36,0,254);
         nombre.enableAutoSizing = true;
         nombre.fontSizeMin = 29;
         nombre.fontSizeMax = 48;
         var b = UIRapida.Boton(barra,"Volver",volver == null ? "Cerrar" : "Atrás",34,
-            UIRapida.SuperficieOpaca,UIRapida.Verde,null,RetrocederPath);
+            UIRapida.Primario,UIRapida.SobrePrimario,null,RetrocederPath);
         UIRapida.Redondear(b.image);
         UIRapida.Anclar((RectTransform)b.transform,Vector2.one,Vector2.one,Vector2.one,new Vector2(-28,-20),new Vector2(200,102));
 
         mensajePath = UIRapida.Texto(ventanaPath,"Estado",edicion ? "Administración · " + admin.NicknameActual :
-            SedePath(enCalle100),32,UIRapida.SobreMenta,null,true,TextAlignmentOptions.Center);
+            SedePath(enCalle100),32,UIRapida.SobreAzulClaro,null,true,TextAlignmentOptions.Center);
         mensajePath.richText = false;
         UIRapida.Anclar(mensajePath.rectTransform,Vector2.up,Vector2.one,Vector2.up,new Vector2(24,-144),new Vector2(-48,86));
         mensajePath.enableAutoSizing = true;
@@ -230,7 +231,7 @@ public partial class InterfazCampus
     {
         if (string.IsNullOrWhiteSpace(texto)) return;
         float tam = titulo ? 39 : 33;
-        var t = UIRapida.Texto(cuerpoPath,"Texto",texto,tam,titulo ? UIRapida.Verde : UIRapida.Oscuro,null,titulo);
+        var t = UIRapida.Texto(cuerpoPath,"Texto",texto,tam,titulo ? UIRapida.Azul : UIRapida.Oscuro,null,titulo);
         t.richText = false;
         t.raycastTarget = false;
         float ancho = Mathf.Max(400,cuerpoPath.rect.width - 18);
@@ -253,7 +254,7 @@ public partial class InterfazCampus
         for (int i=0;i<items.Length;i++)
         {
             var item = items[i];
-            var b = UIRapida.Boton(rt,"Accion",item.texto,32,UIRapida.Menta,UIRapida.SobreMenta,null,()=>item.accion());
+            var b = UIRapida.Boton(rt,"Accion",item.texto,32,UIRapida.AzulClaro,UIRapida.SobreAzulClaro,null,()=>item.accion());
             UIRapida.TextoDe(b).richText = false;
             if (rt==barraPath && i==2) contadorPath=UIRapida.TextoDe(b);
             UIRapida.Redondear(b.image);
@@ -274,8 +275,8 @@ public partial class InterfazCampus
     private void BotonPath(string texto, Action accion, bool principal=false, bool rojo=false)
     {
         var b = UIRapida.Boton(cuerpoPath,"Accion",texto,34,rojo ? UIRapida.Rojo :
-            principal ? UIRapida.Verde : UIRapida.SuperficieOpaca,
-            principal || rojo ? Color.white : UIRapida.SobreMenta,null,()=>accion());
+            principal ? UIRapida.Primario : UIRapida.SuperficieOpaca,
+            rojo ? Color.white : principal ? UIRapida.SobrePrimario : UIRapida.SobreAzulClaro,null,()=>accion());
         UIRapida.TextoDe(b).richText = false;
         UIRapida.Redondear(b.image);
         ColocarPath((RectTransform)b.transform, texto.Contains("\n") ? 144 : 110);

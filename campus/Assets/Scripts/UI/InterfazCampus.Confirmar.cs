@@ -4,8 +4,8 @@ using UnityEngine;
 /// <summary>
 /// InterfazCampus: modal de confirmación para acciones irreversibles (eliminar lugar o espacio interior).
 /// Usa el modal único de la app (UIRapida.ModalConfirmar): velo oscuro + tarjeta con título, explicación y
-/// "Cancelar" (Menta) / "Eliminar" (Rojo). Tocar el velo o el botón Atrás de Android = Cancelar (AtrasEnCapas).
-/// El mismo modal en modo "solo informar" (un único botón Verde "Entendido") muestra los términos de uso.
+/// "Cancelar" (AzulClaro) / "Eliminar" (Rojo). Tocar el velo o el botón Atrás de Android = Cancelar (AtrasEnCapas).
+/// El mismo modal en modo "solo informar" (un único botón Azul "Entendido") muestra los términos de uso.
 /// </summary>
 public partial class InterfazCampus
 {

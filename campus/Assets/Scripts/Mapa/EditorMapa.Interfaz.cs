@@ -18,23 +18,23 @@ public partial class EditorMapa
         UIRapida.BarraSuperior(transform, "Modificar mapa", fuente, Salir, out TMP_Text _);
 
         // ---------- Ayuda y estado ----------
-        Image ayuda = UIRapida.Panel("Ayuda", transform, UIRapida.Menta);   // opaca: el contraste de SobreMenta se calcula sobre Menta
+        Image ayuda = UIRapida.Panel("Ayuda", transform, UIRapida.AzulClaro);   // opaca: el contraste de SobreAzulClaro se calcula sobre AzulClaro
         UIRapida.Anclar(ayuda.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0.5f, 1), new Vector2(0, -UIRapida.AltoBarraSuperior), new Vector2(0, AltoAyuda));
         ayuda.raycastTarget = false;
-        textoAyuda = UIRapida.Texto(ayuda.transform, "TextoAyuda", "", UIRapida.TamSecundario, UIRapida.SobreMenta, fuente, false, TextAlignmentOptions.TopLeft);
+        textoAyuda = UIRapida.Texto(ayuda.transform, "TextoAyuda", "", UIRapida.TamSecundario, UIRapida.SobreAzulClaro, fuente, false, TextAlignmentOptions.TopLeft);
         UIRapida.Estirar((RectTransform)textoAyuda.transform, UIRapida.Margen, AltoLineaEstado, UIRapida.Margen, UIRapida.Esp2);   // encima del estado, sin solaparse
-        // Ayuda legible sobre Menta: Medium y SobreMenta opaco (el Regular a 22–26 se veía tenue y difícil de leer)
+        // Ayuda legible sobre AzulClaro: Medium y SobreAzulClaro opaco (el Regular a 22–26 se veía tenue y difícil de leer)
         textoAyuda.enableAutoSizing = true;
         textoAyuda.fontSizeMin = UIRapida.TamSecundario;
         textoAyuda.fontSizeMax = UIRapida.TamCuerpo;
-        textoAyuda.color = UIRapida.SobreMenta;
+        textoAyuda.color = UIRapida.SobreAzulClaro;
         UIRapida.PesoMedio(textoAyuda);
-        textoEstado = UIRapida.Texto(ayuda.transform, "TextoEstado", "", UIRapida.TamSecundario, UIRapida.SobreMenta, fuente, true, TextAlignmentOptions.BottomLeft);
+        textoEstado = UIRapida.Texto(ayuda.transform, "TextoEstado", "", UIRapida.TamSecundario, UIRapida.SobreAzulClaro, fuente, true, TextAlignmentOptions.BottomLeft);
         UIRapida.Estirar((RectTransform)textoEstado.transform, UIRapida.Margen, UIRapida.Esp2, UIRapida.Margen, AltoAyuda - AltoLineaEstado);
         textoEstado.enableAutoSizing = true;
         textoEstado.fontSizeMin = UIRapida.TamSecundario;
         textoEstado.fontSizeMax = UIRapida.TamCuerpo;
-        textoEstado.color = UIRapida.SobreMenta;
+        textoEstado.color = UIRapida.SobreAzulClaro;
 
         // ---------- Zoom y perspectiva (a la derecha, como en la pantalla de usuario) ----------
         // Mismo grupo de controles (UIRapida.GrupoControlesMapa) que en el mapa del usuario y en el formulario
@@ -125,7 +125,7 @@ public partial class EditorMapa
     private const float AltoTituloSeccion = UIRapida.AltoEtiquetaCampo;         // 40: título en MAYÚSCULAS, como la etiqueta de un campo
     // Tarjeta de herramienta compacta: Esp1 + ícono chico + nombre (una línea) + Esp1 ≈ 100 (≥ ToqueMinimo)
     private const float AltoFilaHerramientas = UIRapida.Esp1 + UIRapida.TamIconoChico + UIRapida.Esp1 + LineaSecundaria + UIRapida.Esp1;
-    // Franja Menta: línea de estado abajo (hasta dos líneas, ≈78) y tres líneas de ayuda encima (≈188 en total)
+    // Franja AzulClaro: línea de estado abajo (hasta dos líneas, ≈78) y tres líneas de ayuda encima (≈188 en total)
     private const float AltoLineaEstado = UIRapida.Esp2 + 2f * LineaCuerpo;
     private const float AltoAyuda = UIRapida.Esp2 + 3f * LineaCuerpo + AltoLineaEstado;
     // Ajustes del modelo: título + Esp1 + dos filas de botones separadas por Esp1 (= 248)
@@ -233,20 +233,20 @@ public partial class EditorMapa
     // Botón de herramienta: tarjeta redondeada con ícono dibujado y nombre
     private void AgregarHerramienta(Transform padre, Herramienta h, string texto, string icono)
     {
-        Image fondo = UIRapida.Panel("Herramienta_" + h, padre, UIRapida.Menta);
+        Image fondo = UIRapida.Panel("Herramienta_" + h, padre, UIRapida.AzulClaro);
         UIRapida.Redondear(fondo, UIRapida.RadioControl);
         Button b = fondo.gameObject.AddComponent<Button>();
         b.targetGraphic = fondo;
         b.onClick.AddListener(() => ElegirHerramienta(h));
-        UIRapida.EstadosBotonClaro(b);   // tarjeta Menta: al presionar PresionadoClaro (Presionado dejaba el texto a 3,6:1)
+        UIRapida.EstadosBotonClaro(b);   // tarjeta AzulClaro: al presionar PresionadoClaro (Presionado dejaba el texto a 3,6:1)
 
-        Image img = UIRapida.Panel("Icono", fondo.transform, UIRapida.SobreMenta);
+        Image img = UIRapida.Panel("Icono", fondo.transform, UIRapida.SobreAzulClaro);
         img.sprite = UIRapida.Icono(icono);
         img.preserveAspect = true;
         img.raycastTarget = false;
         UIRapida.Anclar(img.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -UIRapida.Esp1), new Vector2(UIRapida.TamIconoChico, UIRapida.TamIconoChico));
 
-        TMP_Text t = UIRapida.Texto(fondo.transform, "Texto", texto, UIRapida.TamSecundario, UIRapida.SobreMenta, fuente, true, TextAlignmentOptions.Center);
+        TMP_Text t = UIRapida.Texto(fondo.transform, "Texto", texto, UIRapida.TamSecundario, UIRapida.SobreAzulClaro, fuente, true, TextAlignmentOptions.Center);
         UIRapida.Anclar((RectTransform)t.transform, Vector2.zero, new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, UIRapida.Esp1), new Vector2(-UIRapida.Esp2, LineaSecundaria));
         t.enableAutoSizing = true;
         t.fontSizeMin = UIRapida.TamMinimo;
@@ -256,18 +256,18 @@ public partial class EditorMapa
         iconosHerramienta[h] = img;
     }
 
-    // Acción principal de la edición del modelo (Guardar): verde, en píldora y Bold, como el resto de acciones principales
+    // Acción principal de la edición del modelo (Guardar): azul, en píldora y Bold, como el resto de acciones principales
     private void BotonAccionModelo(Transform padre, string texto, UnityEngine.Events.UnityAction accion)
     {
-        Button b = UIRapida.Boton(padre, texto, texto, UIRapida.TamSecundario, UIRapida.Verde, UIRapida.SobreColor, fuente, accion);
+        Button b = UIRapida.Boton(padre, texto, texto, UIRapida.TamSecundario, UIRapida.Primario, UIRapida.SobrePrimario, fuente, accion);
         UIRapida.RedondearPildora((Image)b.targetGraphic);   // radio = mitad del alto real (lo decide la columna)
     }
 
-    // Ajuste del modelo (Girar, Más alto...): control Menta de la cuadrícula
+    // Ajuste del modelo (Girar, Más alto...): control AzulClaro de la cuadrícula
     private void BotonModelo(Transform padre, string texto, UnityEngine.Events.UnityAction accion)
     {
-        Button b = UIRapida.Boton(padre, texto, texto, UIRapida.TamSecundario, UIRapida.Menta, UIRapida.SobreMenta, fuente, accion);
+        Button b = UIRapida.Boton(padre, texto, texto, UIRapida.TamSecundario, UIRapida.AzulClaro, UIRapida.SobreAzulClaro, fuente, accion);
         UIRapida.Redondear((Image)b.targetGraphic, UIRapida.RadioControl);
-        UIRapida.EstadosBotonClaro(b);   // sobre Menta: PresionadoClaro mantiene el contraste del texto
+        UIRapida.EstadosBotonClaro(b);   // sobre AzulClaro: PresionadoClaro mantiene el contraste del texto
     }
 }

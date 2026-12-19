@@ -44,7 +44,7 @@ public partial class InterfazCampus
             UIRapida.Estirar(ic.rectTransform, UIRapida.Esp2, UIRapida.Esp2, UIRapida.Esp2, UIRapida.Esp2);
         }
 
-        // ---------- Pestañas: fondo blanco; la activa en verde con línea redondeada ----------
+        // ---------- Pestañas: fondo blanco; la activa en azul con línea redondeada ----------
         if (tabLugares != null)
         {
             Transform barraTabs = tabLugares.transform.parent != null ? tabLugares.transform.parent.parent : null;
@@ -63,7 +63,7 @@ public partial class InterfazCampus
         {
             if (b == null) continue;
             UIRapida.Redondear(b, UIRapida.RadioMinimo);
-            b.color = UIRapida.Verde;
+            b.color = UIRapida.Azul;
         }
         if (tabLugares != null) tabLugares.onClick.AddListener(ActualizarPestanas);
         if (tabReportes != null) tabReportes.onClick.AddListener(ActualizarPestanas);
@@ -85,11 +85,11 @@ public partial class InterfazCampus
         }
         if (btnModificarMapa != null)
         {
-            EstiloBotonPrincipal(btnModificarMapa, fuente, UIRapida.Menta);
+            EstiloBotonPrincipal(btnModificarMapa, fuente, UIRapida.AzulClaro);
             TMP_Text t = UIRapida.TextoDe(btnModificarMapa);
-            if (t != null) t.color = UIRapida.SobreMenta;   // sobre Menta
+            if (t != null) t.color = UIRapida.SobreAzulClaro;   // sobre AzulClaro
             PesoBotonSecundario(btnModificarMapa);
-            IconoEnBoton(btnModificarMapa, "mapa", UIRapida.SobreMenta);
+            IconoEnBoton(btnModificarMapa, "mapa", UIRapida.SobreAzulClaro);
 
             // Más cerca de "Agregar": su fila deja de crecer y el botón se pega arriba
             Transform fila = btnModificarMapa.transform.parent != null ? btnModificarMapa.transform.parent.parent : null;
@@ -119,7 +119,7 @@ public partial class InterfazCampus
 
         if (textoCantidadLugares != null && textoCantidadLugares.transform.parent.Find("FondoConteo") == null)
         {
-            Image fondoConteo = UIRapida.Panel("FondoConteo", textoCantidadLugares.transform.parent, UIRapida.Menta);
+            Image fondoConteo = UIRapida.Panel("FondoConteo", textoCantidadLugares.transform.parent, UIRapida.AzulClaro);
             UIRapida.Redondear(fondoConteo, UIRapida.RadioEtiqueta);
             fondoConteo.raycastTarget = false;
             RectTransform rc = fondoConteo.rectTransform, rt = (RectTransform)textoCantidadLugares.transform;
@@ -127,7 +127,7 @@ public partial class InterfazCampus
             rc.anchoredPosition = rt.anchoredPosition; rc.sizeDelta = rt.sizeDelta;
             fondoConteo.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             fondoConteo.transform.SetSiblingIndex(textoCantidadLugares.transform.GetSiblingIndex());
-            textoCantidadLugares.color = UIRapida.SobreMenta;
+            textoCantidadLugares.color = UIRapida.SobreAzulClaro;
             UIRapida.Peso(textoCantidadLugares, true);
             textoCantidadLugares.alignment = TextAlignmentOptions.Center;
         }
@@ -158,7 +158,7 @@ public partial class InterfazCampus
         "Panel_Usuario/Resultados/Viewport/Contenido/SinResultados",
         "Panel_Usuario/Ficha/Categoria",
     };
-    // Verdes sueltos #318449 y #2c8036 → Verde de la marca: títulos de admin, del menú y de la pantalla de usuario
+    // Verdes sueltos #318449 y #2c8036 → Azul de la marca: títulos de admin, del menú y de la pantalla de usuario
     private static readonly string[] TextosVerdeEscena =
     {
         "Panel_AdminPanel/ZonasInteres/ZonaCentro/ZonaAbajo/GestionLugaresPanel/informacion lugares actuales/ZonaDerecha/Lugares/Text (TMP)",
@@ -185,7 +185,7 @@ public partial class InterfazCampus
         else if (Array.IndexOf(TextosVerdeEscena, ruta) >= 0)
         {
             pendientes.Remove(ruta);
-            t.color = UIRapida.ConAlfa(UIRapida.Verde, t.color.a);
+            t.color = UIRapida.ConAlfa(UIRapida.Azul, t.color.a);
         }
     }
 
@@ -219,18 +219,18 @@ public partial class InterfazCampus
         return t != null ? t.GetComponent<Button>() : null;
     }
 
-    // La pestaña visible en verde y negrita con su línea; la otra en gris
+    // La pestaña visible en azul y negrita con su línea; la otra en gris
     private void ActualizarPestanas()
     {
         bool lugares = panelGestion == null || panelGestion.activeSelf;
         if (textoTabLugares != null)
         {
-            textoTabLugares.color = lugares ? UIRapida.Verde : UIRapida.Gris;
+            textoTabLugares.color = lugares ? UIRapida.Azul : UIRapida.Gris;
             UIRapida.Peso(textoTabLugares, lugares);   // una sola familia: solo cambia FontStyles.Bold
         }
         if (textoTabReportes != null)
         {
-            textoTabReportes.color = lugares ? UIRapida.Gris : UIRapida.Verde;
+            textoTabReportes.color = lugares ? UIRapida.Gris : UIRapida.Azul;
             UIRapida.Peso(textoTabReportes, !lugares);
         }
     }
@@ -259,14 +259,14 @@ public partial class InterfazCampus
         {
             // El texto ya llega en MAYÚSCULAS y con TextoSeguro (RefrescarLugaresAdmin)
             UIRapida.Peso(categoria, true);
-            categoria.color = UIRapida.Verde;
+            categoria.color = UIRapida.Azul;
             categoria.characterSpacing = UIRapida.EspaciadoMayusculas;   // etiqueta en MAYÚSCULAS
             categoria.enableAutoSizing = true;
             categoria.fontSizeMin = UIRapida.TamMinimo;
             categoria.fontSizeMax = UIRapida.TamSecundario;
         }
 
-        AccionFila(BuscarHijo(fila, "Editar"), "lapiz", UIRapida.Verde);
+        AccionFila(BuscarHijo(fila, "Editar"), "lapiz", UIRapida.Azul);
         AccionFila(BuscarHijo(fila, "Eliminar"), "basura", UIRapida.Rojo);
         UIRapida.AplicarFuentes(fila);   // fila creada después del Start
     }
@@ -279,7 +279,7 @@ public partial class InterfazCampus
         if (accion == null) return;
 
         // Mismo estado táctil que las acciones de los espacios interiores (AccionServicio): invisible en reposo,
-        // tinte PresionadoClaro al presionar (el texto rojo/verde sigue legible)
+        // tinte PresionadoClaro al presionar (el texto rojo/azul sigue legible)
         Button b = accion.GetComponent<Button>();
         if (b != null)
         {

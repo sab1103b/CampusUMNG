@@ -95,7 +95,7 @@ public partial class InterfazCampus
         var inicio=CampoPath("Inicio",DatosPath.Fecha(original?.inicio ?? ahora+3600),16);
         var fin=CampoPath("Fin",DatosPath.Fecha(original?.fin ?? ahora+7200),16);
         var detalle=CampoPath("Descripción",original?.detalle,750,true);
-        var seleccion=UIRapida.Texto(cuerpoPath,"Lugar","",34,UIRapida.SobreMenta,null,true);
+        var seleccion=UIRapida.Texto(cuerpoPath,"Lugar","",34,UIRapida.SobreAzulClaro,null,true);
         seleccion.richText=false;
         ColocarPath(seleccion.rectTransform,110);
         void Seleccionar(string id)
@@ -142,7 +142,7 @@ public partial class InterfazCampus
         var marco=MarcoPlano(cuerpoPath,"ElegirPunto");
         ColocarPath(marco,Mathf.Clamp(cuerpoPath.rect.width*.88f+128,600,1080));
         var recorte=UIRapida.Rect("Recorte",marco);
-        UIRapida.Estirar(recorte,0,AltoSelector);
+        UIRapida.Estirar(recorte);
         var imagen=UIRapida.Rect("Plano",recorte).gameObject.AddComponent<RawImage>();
         imagen.raycastTarget=false;
         imagen.texture=Resources.Load<Texture2D>("Sedes/Calle100");
@@ -150,7 +150,7 @@ public partial class InterfazCampus
         void Pintar() => plano.Trazar(a,b,new List<int>(),false,false);
         plano.ConfigurarCalle(redCalle,imagen,i=>{a=i;b=-1;Pintar();tocar(i);});
         Pintar();
-        CrearZoom(marco,plano,false);
+        CrearZoom(marco,plano.Encuadrar,plano,"Todo");
     }
 
     private void EditarLugarPath(LugarPath original)

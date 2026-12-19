@@ -9,7 +9,7 @@ using UnityEngine.TextCore.LowLevel;
 /// Jerarquía:
 ///  · Títulos de barra y de modal (TamTitulo / TamSubtitulo / TituloModal): Bold.
 ///  · Etiquetas de campo, botones secundarios y encabezados menores: Medium (<see cref="FuenteMedia"/> / <see cref="PesoMedio"/>).
-///  · Acción principal (botón verde): Bold.
+///  · Acción principal (botón azul): Bold.
 ///  · Cuerpo, campos y textos de apoyo: Regular.
 ///
 /// Cómo funciona: al primer uso (en ejecución) se crean tres TMP_FontAsset DINÁMICOS desde

@@ -7,27 +7,36 @@ using UnityEngine;
 /// </summary>
 public static partial class UIRapida
 {
-    // Paleta (contraste WCAG calculado entre paréntesis). Todos los colores en Hex: un solo formato para toda la app.
+    // Paleta UMNG (contraste WCAG calculado entre paréntesis). Todos los colores en Hex: un solo formato para toda la app.
+    // Colores de la universidad: Azul #043074 (principal), Blanco #ffffff, Amarillo #fdc20a (acento: se usa poco) y
+    // Oscuro #02183a (apoyo: texto y fondos profundos). El resto son tintes del Azul y del Oscuro.
+    // El Amarillo NUNCA va como texto sobre blanco (1,6:1): solo como relleno con texto Azul encima (7,7:1) o sobre Azul.
     public static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
     /// <summary>El mismo color con otra opacidad (selecciones, halos).</summary>
     public static Color ConAlfa(Color c, float alfa) { c.a = alfa; return c; }
 
-    public static readonly Color Verde = Hex("#1c7126");        // verde oscuro de la marca (blanco encima: 6,1:1)
-    /// <summary>Texto e íconos SOBRE colores sólidos (Verde 6,1:1, Rojo 5,6:1, RutaColor 4,9:1). No es fondo: para fondos, SuperficieOpaca.</summary>
+    public static readonly Color Azul = Hex("#043074");         // azul de la marca (blanco encima: 12,5:1)
+    /// <summary>Acento de la marca. Relleno de la acción destacada y de la selección del editor; texto encima: Oscuro (10,8:1).</summary>
+    public static readonly Color Amarillo = Hex("#fdc20a");
+    // Acción principal (botones sólidos): Amarillo con texto Azul (7,7:1, como umng.edu.co). El blanco manda en las pantallas; el Azul va en
+    // títulos, íconos, contornos y la ruta, no en grandes superficies.
+    public static readonly Color Primario = Amarillo;
+    public static readonly Color SobrePrimario = Azul;   // como umng.edu.co: botón amarillo con texto azul (7,7:1)
+    /// <summary>Texto e íconos SOBRE colores sólidos (Azul 12,5:1, Oscuro 17,6:1, Rojo 5,6:1). No es fondo: para fondos, SuperficieOpaca.</summary>
     public static readonly Color SobreColor = Hex("#ffffff");
-    public static readonly Color Oscuro = Hex("#3d5245");       // texto principal (8,5:1 sobre blanco)
-    public static readonly Color Menta = Hex("#adc1ad");        // verde claro de la marca (botones secundarios, etiquetas)
-    // Texto/íconos SOBRE Menta: 5,9:1 en reposo y 5,3:1 presionado (Menta × PresionadoClaro); el verde normal solo da 3,2:1
-    public static readonly Color SobreMenta = Hex("#0f4416");
-    public static readonly Color Gris = Hex("#5f6963");         // SOLO texto secundario (5,6:1 sobre blanco); nunca fondo de botón
+    public static readonly Color Oscuro = Hex("#02183a");       // color de apoyo: texto principal (17,6:1 sobre blanco)
+    public static readonly Color AzulClaro = Hex("#b4c6e7");    // azul claro de la marca (botones secundarios, etiquetas)
+    // Texto/íconos SOBRE AzulClaro: 7,2:1 en reposo y 6,4:1 presionado (AzulClaro × PresionadoClaro)
+    public static readonly Color SobreAzulClaro = Hex("#043074");
+    public static readonly Color Gris = Hex("#566480");         // SOLO texto secundario (5,9:1 sobre blanco); nunca fondo de botón
     public static readonly Color Rojo = Hex("#b83d2e");         // errores y acciones destructivas (5,6:1 sobre blanco)
-    public static readonly Color RojoSobreMenta = Hex("#7a1f15");   // rojo para íconos/texto sobre Menta (5,4:1; 4,8:1 presionado)
-    public static readonly Color FondoCampo = Hex("#f0f5f0");   // campos de texto, filas y botón de cerrar sobre fondo claro
+    public static readonly Color RojoSobreAzulClaro = Hex("#7a1f15");   // rojo para íconos/texto sobre AzulClaro (6,0:1; 5,3:1 presionado)
+    public static readonly Color FondoCampo = Hex("#eef3fb");   // campos de texto, filas y botón de cerrar sobre fondo claro
     /// <summary>
-    /// Contorno de los campos de texto en reposo (4,52:1 sobre blanco y 3,63:1 sobre el campo presionado, WCAG 1.4.11).
-    /// Con foco el contorno pasa a Verde y <see cref="GrosorFocoCampo"/>; con error, a Rojo. Ver <see cref="BordeDe"/> e <see cref="IndicadorFoco"/>.
+    /// Contorno de los campos de texto en reposo (4,9:1 sobre blanco y 3,9:1 sobre el campo presionado, WCAG 1.4.11).
+    /// Con foco el contorno pasa a Azul y <see cref="GrosorFocoCampo"/>; con error, a Rojo. Ver <see cref="BordeDe"/> e <see cref="IndicadorFoco"/>.
     /// </summary>
-    public static readonly Color BordeCampo = Hex("#6b7a70");
+    public static readonly Color BordeCampo = Hex("#62718c");
     public const float GrosorBordeCampo = 2f;   // grosor del contorno de los campos (unidades de canvas)
     public const float GrosorFocoCampo = 3f;    // grosor del contorno con foco o con error (se nota sin depender solo del color)
     public static readonly Color Superficie = Hex("#fffffff5"); // hojas/tarjetas blancas flotando sobre el mapa (96 %)
@@ -35,34 +44,34 @@ public static partial class UIRapida
     public static readonly Color Transparente = Hex("#ffffff00");
     /// <summary>Naranja de las PUERTAS en el editor del mapa (nodos que son puerta de un lugar). Símbolo, no texto (4,2:1 sobre blanco).</summary>
     public static readonly Color Acento = Hex("#b36b00");
-    public static readonly Color Seleccion = Hex("#ffd23f");    // elemento seleccionado en el editor (no es texto)
+    public static readonly Color Seleccion = Amarillo;          // elemento seleccionado en el editor (no es texto)
     public static readonly Color Presionado = Hex("#d9d9d9");   // tinte al presionar botones de color sólido
     /// <summary>
-    /// Tinte al presionar botones/chips claros (blanco, FondoCampo, Menta). Con #edf2ed el texto sigue legible al presionar:
-    /// Gris sobre FondoCampo 4,6:1, Gris sobre blanco 5,0:1, SobreMenta sobre Menta 5,3:1, Oscuro 6,8:1.
+    /// Tinte al presionar botones/chips claros (blanco, FondoCampo, AzulClaro). Con #ebeff7 el texto sigue legible al presionar:
+    /// Gris sobre FondoCampo 4,7:1, Gris sobre blanco 5,2:1, SobreAzulClaro sobre AzulClaro 6,4:1, Oscuro 9,0:1.
     /// </summary>
-    public static readonly Color PresionadoClaro = Hex("#edf2ed");
+    public static readonly Color PresionadoClaro = Hex("#ebeff7");
     /// <summary>
     /// Tinte de respaldo (ColorBlock.disabledColor) de botones desactivados SIN <see cref="EstadoDeshabilitado"/>:
     /// opaco y distinto de <see cref="Presionado"/>. Para desactivar un botón usa EstadoDeshabilitado, que además
     /// cambia el fondo a <see cref="FondoDeshabilitado"/> y el texto a <see cref="TextoDeshabilitado"/> (≥4,5:1).
     /// </summary>
-    public static readonly Color Deshabilitado = Hex("#c9d3cc");
-    /// <summary>Fondo plano de un botón desactivado (gris verdoso claro, se distingue de Menta y de Presionado).</summary>
-    public static readonly Color FondoDeshabilitado = Hex("#d6ded8");
-    /// <summary>Texto/ícono de un botón desactivado: Oscuro sobre FondoDeshabilitado (6,1:1).</summary>
+    public static readonly Color Deshabilitado = Hex("#cdd5e3");
+    /// <summary>Fondo plano de un botón desactivado (gris azulado claro, se distingue de AzulClaro y de Presionado).</summary>
+    public static readonly Color FondoDeshabilitado = Hex("#d9dfeb");
+    /// <summary>Texto/ícono de un botón desactivado: Oscuro sobre FondoDeshabilitado (13,2:1).</summary>
     public static readonly Color TextoDeshabilitado = Oscuro;
-    /// <summary>Fondo del aviso flotante (toast): Oscuro al 92 % (texto blanco encima: 8,4:1 sobre el tono pleno).</summary>
+    /// <summary>Fondo del aviso flotante (toast): Oscuro al 92 % (texto blanco encima: 17,6:1 sobre el tono pleno).</summary>
     public static readonly Color FondoAviso = ConAlfa(Oscuro, 0.92f);
-    public static readonly Color Separador = Hex("#e0e6e3");    // líneas divisorias
+    public static readonly Color Separador = Hex("#e1e6f0");    // líneas divisorias
     public static readonly Color Sombra = Hex("#00000029");     // sombra de tarjetas y botones flotantes (16 %)
     public static readonly Color Velo = Hex("#0000004d");       // fondo oscuro detrás de modales (30 %)
-    /// <summary>RutaColor = la ruta (línea y barra de ruta) y tu posición (halo). Destaca sobre el verde del mapa.</summary>
-    public static readonly Color RutaColor = Hex("#1f6fd1");
-    /// <summary>DestinoColor = el pin del destino (Verde con borde blanco: es un "lugar del campus", no la ruta).</summary>
-    public static readonly Color DestinoColor = Verde;
-    /// <summary>Color de la selección de texto en todos los campos (Verde al 25 %).</summary>
-    public static readonly Color SeleccionTexto = ConAlfa(Verde, 0.25f);
+    /// <summary>RutaColor = la ruta (línea y barra de ruta) y tu posición (halo). Azul de la marca: se lee bien sobre el mapa claro.</summary>
+    public static readonly Color RutaColor = Azul;
+    /// <summary>DestinoColor = el pin del destino (Azul con borde blanco: es un "lugar del campus", no la ruta).</summary>
+    public static readonly Color DestinoColor = Azul;
+    /// <summary>Color de la selección de texto en todos los campos (Azul al 25 %).</summary>
+    public static readonly Color SeleccionTexto = ConAlfa(Azul, 0.25f);
     public const float DuracionFundido = 0.08f;                 // fadeDuration de los botones
     /// <summary>Aparición de modales (<see cref="Aparecer"/>): escala 0,96→1 y alfa 0→1.</summary>
     public const float DuracionAparicion = 0.18f;
@@ -70,15 +79,15 @@ public static partial class UIRapida
     public const float DuracionDesaparicion = 0.12f;
 
     // Selección (UN solo estilo para chips de categoría, pestañas de tipo del formulario y opciones de lista):
-    // elegido = Verde con texto blanco (6,1:1); no elegido = Menta con texto SobreMenta (5,9:1). Se eligió Menta (y no
-    // Superficie) porque se distingue tanto sobre el mapa como sobre hojas blancas. Aplícalo con UIRapida.MarcarSeleccion.
-    public static readonly Color SeleccionadoFondo = Verde;
+    // elegido = Azul con texto blanco (12,5:1); no elegido = AzulClaro con texto SobreAzulClaro (7,2:1). Se eligió AzulClaro
+    // (y no Superficie) porque se distingue tanto sobre el mapa como sobre hojas blancas. Aplícalo con UIRapida.MarcarSeleccion.
+    public static readonly Color SeleccionadoFondo = Azul;
     public static readonly Color SeleccionadoTexto = SobreColor;
-    public static readonly Color NoSeleccionadoFondo = Menta;
-    public static readonly Color NoSeleccionadoTexto = SobreMenta;
+    public static readonly Color NoSeleccionadoFondo = AzulClaro;
+    public static readonly Color NoSeleccionadoTexto = SobreAzulClaro;
 
     // Microcopia: TODOS los botones e ítems de menú van en tipo oración ("Guardar", "Agregar lugar", "Cerrar sesión").
-    // La acción principal se distingue por color (Verde) y peso (Bold), no por mayúsculas.
+    // La acción principal se distingue por color (Azul) y peso (Bold), no por mayúsculas.
 
     /// <summary>Tamaño mínimo de un área táctil (≈ 48 dp a la resolución de referencia 1080×1920).</summary>
     public const float ToqueMinimo = 96f;

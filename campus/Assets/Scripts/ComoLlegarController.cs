@@ -24,7 +24,7 @@ public partial class ComoLlegarController : MonoBehaviour
     [SerializeField] private LugaresService lugares;
     [SerializeField] private RedCaminos red;
     [SerializeField] private LineRenderer linea;
-    [Tooltip("Opcional: si está vacío se crea por código un marcador de destino verde (ver CrearPinDestino)")]
+    [Tooltip("Opcional: si está vacío se crea por código un marcador de destino azul (ver CrearPinDestino)")]
     [SerializeField] private Transform pinDestino;
     [SerializeField] private TMP_Text textoRuta;       // opcional
 

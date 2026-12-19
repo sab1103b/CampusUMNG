@@ -259,6 +259,10 @@ public static partial class UIRapida
             case "check":       // marca de verificación (casillas, confirmaciones); diagonales: trazo con compensación óptica
                 forma = (x, y) => Min(Seg(x, y, 0.2f, 0.52f, 0.41f, 0.3f, TrazoOptico), Seg(x, y, 0.41f, 0.3f, 0.81f, 0.72f, TrazoOptico));
                 break;
+            case "lupa":        // lente en anillo y mango diagonal (trazo igual que el resto de íconos de contorno)
+                forma = (x, y) => Min(Mathf.Abs(Circ(x, y, 0.43f, 0.57f, 0.26f)) - Trazo,
+                                      Seg(x, y, 0.62f, 0.38f, 0.82f, 0.18f, TrazoOptico));
+                break;
             case "abajo":       // flecha de lista desplegable
                 forma = (x, y) => Min(Seg(x, y, 0.2f, 0.64f, 0.5f, 0.34f, Trazo), Seg(x, y, 0.5f, 0.34f, 0.8f, 0.64f, Trazo));
                 break;

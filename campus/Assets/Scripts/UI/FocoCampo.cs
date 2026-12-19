@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Indicador de foco y de error de un campo de texto (TMP_InputField o InputField legacy), sobre su contorno "Borde"
-/// (<see cref="UIRapida.BordeDe"/>): en reposo BordeCampo y GrosorBordeCampo; con foco Verde y GrosorFocoCampo;
+/// (<see cref="UIRapida.BordeDe"/>): en reposo BordeCampo y GrosorBordeCampo; con foco Azul y GrosorFocoCampo;
 /// con error Rojo y GrosorFocoCampo (el error manda sobre el foco). El cambio de grosor hace que el estado no
 /// dependa solo del color. Se agrega con <see cref="UIRapida.IndicadorFoco"/>; el error con <see cref="UIRapida.MarcarErrorCampo"/>.
 /// </summary>
@@ -79,7 +79,7 @@ public sealed class FocoCampo : MonoBehaviour, ISelectHandler, IDeselectHandler,
     {
         if (borde == null) return;
         bool marcado = error || enfocado;
-        borde.color = error ? UIRapida.Rojo : enfocado ? UIRapida.Verde : UIRapida.BordeCampo;
+        borde.color = error ? UIRapida.Rojo : enfocado ? UIRapida.Azul : UIRapida.BordeCampo;
         Sprite s = marcado
             ? UIRapida.ContornoRedondeado(UIRapida.TrazoContornoPx(UIRapida.GrosorFocoCampo, radio))
             : UIRapida.ContornoRedondeado();

@@ -58,7 +58,7 @@ public partial class FormularioLugarMapa
         }
 
         // ---------- Pin (la punta marca el lugar) ----------
-        Image imgPin = UIRapida.Panel("Pin", transform, UIRapida.Verde);
+        Image imgPin = UIRapida.Panel("Pin", transform, UIRapida.Azul);
         imgPin.sprite = UIRapida.Icono("pin");
         imgPin.preserveAspect = true;
         pin = imgPin.rectTransform;
@@ -79,7 +79,7 @@ public partial class FormularioLugarMapa
         // De abajo hacia arriba: Guardar (AltoBotonPrincipal), mensaje (AltoMensaje) y el formulario desplazable
         const float yGuardar = UIRapida.Margen + UIRapida.Esp3, altoGuardar = UIRapida.AltoBotonPrincipal;
         const float yMensaje = yGuardar + altoGuardar + UIRapida.Esp1, altoMensaje = AltoMensaje;
-        btnGuardar = UIRapida.Boton(tarjeta.transform, "Guardar", TextoGuardar, UIRapida.TamSubtitulo, UIRapida.Verde, UIRapida.SobreColor, fuente, Guardar);
+        btnGuardar = UIRapida.Boton(tarjeta.transform, "Guardar", TextoGuardar, UIRapida.TamSubtitulo, UIRapida.Primario, UIRapida.SobrePrimario, fuente, Guardar);
         UIRapida.RedondearPildora((Image)btnGuardar.targetGraphic);   // AltoBotonPrincipal: radio 56, píldora real
         UIRapida.Anclar((RectTransform)btnGuardar.transform, Vector2.zero, new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, yGuardar), new Vector2(-2f * UIRapida.Margen, altoGuardar));
         textoBotonGuardar = UIRapida.TextoDe(btnGuardar);
@@ -258,7 +258,7 @@ public partial class FormularioLugarMapa
     {
         Button b = UIRapida.Boton(padre, "Selector", vacio, UIRapida.TamCuerpo, UIRapida.FondoCampo, UIRapida.Gris, fuente, abrir);
         UIRapida.Redondear((Image)b.targetGraphic, UIRapida.RadioControl);
-        UIRapida.EstadosBotonClaro(b);              // FondoCampo: al presionar, PresionadoClaro (Gris 4,6:1, Oscuro 6,8:1)
+        UIRapida.EstadosBotonClaro(b);              // FondoCampo: al presionar, PresionadoClaro (Gris 4,7:1, Oscuro 13,7:1)
         // Mismo contorno que los campos de texto (WCAG 1.4.11); sin indicador de foco (es un botón), solo de error
         UIRapida.IndicadorFoco(b, UIRapida.BordeDe((Image)b.targetGraphic), UIRapida.RadioControl, false);
         LayoutElement le = b.gameObject.AddComponent<LayoutElement>();
@@ -269,7 +269,7 @@ public partial class FormularioLugarMapa
         const float tamFlecha = UIRapida.TamIconoChico;
         ((RectTransform)t.transform).offsetMin = new Vector2(UIRapida.Esp3, UIRapida.Esp1 / 2f);
         ((RectTransform)t.transform).offsetMax = new Vector2(-(UIRapida.Esp3 + tamFlecha + UIRapida.Esp1), -UIRapida.Esp1 / 2f);
-        Image flecha = UIRapida.Panel("Flecha", b.transform, UIRapida.Verde);
+        Image flecha = UIRapida.Panel("Flecha", b.transform, UIRapida.Azul);
         flecha.sprite = UIRapida.Icono("abajo");
         flecha.preserveAspect = true;
         flecha.raycastTarget = false;

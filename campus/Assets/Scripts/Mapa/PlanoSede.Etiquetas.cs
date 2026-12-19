@@ -19,8 +19,8 @@ public sealed partial class PlanoSede
         accesosPath.Clear();
         foreach (var l in lugaresCalle)
         {
-            var b=UIRapida.Boton(transform,"Acceso",l.nombre,28,conEvento.Contains(l.id) ? UIRapida.Verde :
-                UIRapida.SuperficieOpaca, conEvento.Contains(l.id) ? Color.white : UIRapida.SobreMenta, null,()=>elegirLugar(l));
+            var b=UIRapida.Boton(transform,"Acceso",l.nombre,28,conEvento.Contains(l.id) ? UIRapida.Azul :
+                UIRapida.SuperficieOpaca, conEvento.Contains(l.id) ? Color.white : UIRapida.SobreAzulClaro, null,()=>elegirLugar(l));
             var texto=UIRapida.TextoDe(b);
             texto.richText=false;
             UIRapida.Redondear(b.image);

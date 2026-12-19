@@ -192,7 +192,7 @@ public partial class InterfazCampus
         if (b == null) return;
         UIRapida.EstadoDeshabilitado(b, false);   // devuelve los colores y reactiva el botón
         Text t = b.GetComponentInChildren<Text>(true);
-        if (t != null) t.color = UIRapida.SobreColor;   // Text antiguo (Entrar/Registrar): blanco sobre la píldora verde
+        if (t != null) t.color = UIRapida.SobrePrimario;   // Text antiguo (Entrar/Registrar): Oscuro sobre la píldora amarilla
         if (original == null) return;
         if (t != null) { t.text = original; return; }
         TMP_Text tmp = b.GetComponentInChildren<TMP_Text>(true);
@@ -218,15 +218,15 @@ public partial class InterfazCampus
         BotonMostrarContrasena(loginLlave);
         BotonMostrarContrasena(regLlave);
 
-        // "Entrar" y "Registrar" (#255e1f de la escena, con capa interna): la misma píldora Verde de toda la app.
+        // "Entrar" y "Registrar" (#255e1f de la escena, con capa interna): la misma píldora Amarilla (Primario) de toda la app.
         // Se aplica al iniciar, antes de cualquier PonerProgreso, para que el texto restaurado conserve el estilo.
         TMP_FontAsset fuente = fichaNombre != null ? fichaNombre.font : TMP_Settings.defaultFontAsset;
         if (btnEntrar != null) EstiloBotonPrincipal(btnEntrar, fuente);
         if (btnRegistrar != null) EstiloBotonPrincipal(btnRegistrar, fuente);
 
-        // Mensajes de resultado: verde de la marca (contraste ≥ 4,5:1) y nunca por debajo del mínimo
-        if (regOk != null) regOk.color = UIRapida.Verde;
-        if (loginOk != null) { loginOk.color = UIRapida.Verde; loginOk.text = "Sesión iniciada."; }   // la escena traía #15b21e (2,83:1)
+        // Mensajes de resultado: azul de la marca (contraste ≥ 4,5:1) y nunca por debajo del mínimo
+        if (regOk != null) regOk.color = UIRapida.Azul;
+        if (loginOk != null) { loginOk.color = UIRapida.Azul; loginOk.text = "Sesión iniciada."; }   // la escena traía #15b21e (2,83:1)
         if (loginError != null) loginError.color = UIRapida.Rojo;   // el rojo de la escena (#760E0E) no es el de la app
         if (regError != null) regError.color = UIRapida.Rojo;
         foreach (TMP_Text t in new[] { regOk, regError, loginOk, loginError })
@@ -245,7 +245,7 @@ public partial class InterfazCampus
         {
             UIRapida.Redondear(fondo, UIRapida.RadioControl);
             fondo.color = UIRapida.FondoCampo;
-            // Contorno BordeCampo (el campo se distingue del blanco, WCAG 1.4.11); con foco Verde y más grueso
+            // Contorno BordeCampo (el campo se distingue del blanco, WCAG 1.4.11); con foco Azul y más grueso
             Image borde = UIRapida.BordeDe(fondo, UIRapida.RadioControl);
             UIRapida.IndicadorFoco(f, borde, UIRapida.RadioControl);
         }
@@ -268,7 +268,7 @@ public partial class InterfazCampus
             ayudaTmp.color = UIRapida.Gris;
             ayudaTmp.fontStyle = FontStyles.Normal; UIRapida.Peso(ayudaTmp, false);
         }
-        f.caretColor = UIRapida.Verde;
+        f.caretColor = UIRapida.Azul;
         f.customCaretColor = true;
 
         UIRapida.EstadosCampo(f);   // los mismos estados que UIRapida.Campo
@@ -319,7 +319,7 @@ public partial class InterfazCampus
         if (ojo != null)
         {
             ojo.sprite = UIRapida.Icono(ver ? "ojo_tachado" : "ojo");   // tachado = tocar para ocultar
-            ojo.color = ver ? UIRapida.Verde : UIRapida.Gris;
+            ojo.color = ver ? UIRapida.Azul : UIRapida.Gris;
         }
     }
 
@@ -345,9 +345,9 @@ public partial class InterfazCampus
             if (t.text.Contains("términos de uso") || t.text.Contains("términos y condiciones")) { etiqueta = t; break; }
         if (etiqueta == null || etiqueta.GetComponent<Button>() != null) return;
 
-        // Se ve como enlace: la parte "términos de uso" en verde y subrayada (mismo nombre que el modal)
+        // Se ve como enlace: la parte "términos de uso" en azul y subrayada (mismo nombre que el modal)
         etiqueta.richText = true;
-        etiqueta.text = $"Acepto los <color=#{ColorUtility.ToHtmlStringRGB(UIRapida.Verde)}><u>términos de uso</u></color>";
+        etiqueta.text = $"Acepto los <color=#{ColorUtility.ToHtmlStringRGB(UIRapida.Azul)}><u>términos de uso</u></color>";
         etiqueta.raycastTarget = true;
 
         // Área táctil de al menos ToqueMinimo de alto
@@ -379,7 +379,7 @@ public partial class InterfazCampus
 
     /// <summary>
     /// Casilla de términos: caja blanca con contorno BordeCampo (el sprite por defecto tenía ~1,5:1), visible de
-    /// al menos 56 × 56, marca "check" en Verde, y área táctil de al menos ToqueMinimo × ToqueMinimo (hijo
+    /// al menos 56 × 56, marca "check" en Azul, y área táctil de al menos ToqueMinimo × ToqueMinimo (hijo
     /// transparente "AreaToque" centrado en la casilla). No cambia su lugar en el diseño.
     /// </summary>
     private static void AreaToqueCasilla(Toggle casilla)
@@ -401,7 +401,7 @@ public partial class InterfazCampus
         if (casilla.graphic is Image marca)
         {
             marca.sprite = UIRapida.Icono("check");
-            marca.color = UIRapida.Verde;
+            marca.color = UIRapida.Azul;
             marca.preserveAspect = true;
             marca.type = Image.Type.Simple;
             if (caja != null && marca.transform.IsChildOf(caja.transform))

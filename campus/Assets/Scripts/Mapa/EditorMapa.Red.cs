@@ -26,10 +26,10 @@ public partial class EditorMapa
         foreach (var par in botones)
         {
             bool activa = par.Key == h;
-            Color colorActiva = par.Key == Herramienta.Eliminar ? UIRapida.Rojo : UIRapida.Verde;
-            ((Image)par.Value.targetGraphic).color = activa ? colorActiva : UIRapida.Menta;
-            // Inactiva: texto e ícono SobreMenta; "Eliminar" en RojoSobreMenta (texto e ícono iguales)
-            Color colorInactiva = par.Key == Herramienta.Eliminar ? UIRapida.RojoSobreMenta : UIRapida.SobreMenta;
+            Color colorActiva = par.Key == Herramienta.Eliminar ? UIRapida.Rojo : UIRapida.Azul;
+            ((Image)par.Value.targetGraphic).color = activa ? colorActiva : UIRapida.AzulClaro;
+            // Inactiva: texto e ícono SobreAzulClaro; "Eliminar" en RojoSobreAzulClaro (texto e ícono iguales)
+            Color colorInactiva = par.Key == Herramienta.Eliminar ? UIRapida.RojoSobreAzulClaro : UIRapida.SobreAzulClaro;
             UIRapida.TextoDe(par.Value).color = activa ? UIRapida.SobreColor : colorInactiva;
             if (iconosHerramienta.TryGetValue(par.Key, out Image icono))
                 icono.color = activa ? UIRapida.SobreColor : colorInactiva;
