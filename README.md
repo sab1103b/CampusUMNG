@@ -4,30 +4,97 @@ Campus Conecta ayuda a estudiantes, docentes y visitantes de la Universidad Mili
 
 **Para probar el mapa en un PC**, abre la carpeta `campus` en Unity **6000.3.12f1**, carga `Assets/Scenes/Cambios-Fabian.unity` y pulsa **Play**. El modo usuario funciona sin iniciar sesión. Para esta prueba puedes dejar apagado el servidor. Algunos recursos de mapas y la primera descarga de paquetes requieren internet.
 
-[Instalación](#1-preparar-el-proyecto-en-windows) · [Unity](#2-ejecutar-en-unity) · [Eventos](#3-probar-eventos-sin-servidor) · [Android](#4-ejecutar-en-android) · [Sincronización sin dominio](#5-compartir-los-datos-sin-dominio) · [Pruebas](#estado-de-las-pruebas) · [Ayuda](#solución-de-problemas)
+[Funciones](#funciones-implementadas) · [Instalación](#1-preparar-el-proyecto-en-windows) · [Unity](#2-ejecutar-en-unity) · [Eventos](#3-probar-eventos-sin-servidor) · [Android](#4-ejecutar-en-android) · [Sincronización sin dominio](#5-compartir-los-datos-sin-dominio) · [Pruebas](#estado-de-las-pruebas) · [Ayuda](#solución-de-problemas)
 
-## Alcance de la versión piloto
+## Funciones implementadas
 
-| Versión | Funciones | Cómo reconocerla |
+La rama `Fabian-experimental` reúne el mapa multisede, las herramientas de UMNG Path y la sincronización opcional. Para explorar el campus basta con el modo usuario. Las ediciones requieren una cuenta de administrador en el dispositivo. Publicar cambios o leer estadísticas centrales requiere además la clave del servidor.
+
+[Mapa y rutas](#mapa-y-rutas) · [Lugares y Patroclo](#lugares-y-patroclo) · [Agenda y perfil](#agenda-y-perfil) · [Administración](#administración) · [Datos compartidos](#datos-compartidos) · [Código fuente](#código-fuente)
+
+### Mapa y rutas
+
+| Función | Cómo usarla | Cómo funciona |
 | --- | --- | --- |
-| Base multisede | Mapas, selección de sede y vista, rutas y administración local de Cajicá | Incluye `campus/Assets/Scenes/Cambios-Fabian.unity`. |
-| Fase 1 · UMNG Path | GPS de Calle 100, directorio, recomendaciones, asistente local Patroclo, agenda, recordatorios, perfil y favoritos | Incluye `campus/Assets/Scripts/Path/VerificacionPath.cs`. |
-| Fase 2 · Sincronización | Publicación de ambas sedes, control de versiones, estadísticas opcionales y servidor FastAPI con SQLite o PostgreSQL | Incluye `Iniciar-Campus.cmd` y `backend/sincronizacion.py`. |
+| Cambio de sede | Pulsa **Cajicá** o **Calle 100**. | Cambia los caminos, los lugares y la agenda disponibles. Cada sede conserva su propio recorrido. |
+| Vista 3D y plano | Pulsa **3D** o **Simplificada**. | La vista cambia sin borrar la ruta. Cambiar de sede y de vista requiere como máximo dos toques. |
+| Edificios y vías | Abre **3D** en la sede elegida. | El mapa utiliza las capas de edificios y vías de Mapbox. En Calle 100 también se genera una malla local a partir de geometría de OpenStreetMap mientras faltan edificios 3D en línea. Las alturas son aproximadas. |
+| Controles del mapa | Arrastra con un dedo y pellizca con dos. En el PC, arrastra con el botón izquierdo y usa la rueda. | **Encuadrar** permite recuperar la vista general o ajustar el plano al recorrido. |
+| GPS en Cajicá | Activa la ubicación y pulsa **Mi ubicación**. | El marcador usa la lectura del teléfono. Si la app usa la entrada principal por falta de señal, permisos o por estar fuera del campus, la identifica como origen aproximado. |
+| GPS en Calle 100 | Dentro de la sede, pulsa **Mi ubicación**. | Comprueba que la lectura sea reciente, esté dentro del predio y tenga una precisión declarada de 35 m o mejor. Ajusta el punto a un camino situado a 28 m o menos. Si falla una condición, ofrece elegir el origen manualmente. |
+| Ruta desde otro lugar | En una ficha, pulsa **Usar como origen** y elige el destino. En Calle 100 también puedes tocar puntos del plano. | Permite preparar un recorrido sin estar en la sede. En Calle 100, **Invertir ruta** intercambia los extremos y **Reiniciar** limpia la selección. |
+| Cálculo del recorrido | Selecciona un destino y pulsa **Cómo llegar**. | Cajicá usa Dijkstra y Calle 100 usa A* para elegir caminos según su longitud. Con GPS activo, la ruta se actualiza al cambiar la posición. Si Cajicá muestra una línea directa por falta de conexión entre caminos, esa línea no garantiza un paso transitable. |
+| Clima de Cajicá | Consulta el indicador del encabezado. | Obtiene la temperatura y la descripción de OpenWeatherMap para las coordenadas configuradas de Cajicá. Si la consulta falla, muestra `--°C` y vuelve a intentarlo. |
 
-> Si solo tienes la base multisede, puedes probar los mapas. Para seguir las secciones de eventos y sincronización, comprueba primero que tu copia contenga los archivos de ambas fases.
+### Lugares y Patroclo
+
+| Función | Cómo usarla | Cómo funciona |
+| --- | --- | --- |
+| Directorio y buscador | Abre **Lugares**, escribe un nombre, servicio o piso y pulsa **Buscar**. | Compara la consulta con el catálogo de la sede. Ignora diferencias de mayúsculas y tildes y reconoce sinónimos. En **Categorías** puedes reducir la lista. |
+| Fichas de lugares | Toca un resultado o una etiqueta de Calle 100. | Muestra la información disponible sobre horarios, pisos, servicios y eventos. En Cajicá puedes elegir un servicio interior y obtener una ruta hasta el edificio. El GPS no distingue pisos. |
+| Recomendaciones | Entra en **Lugares → Cerca de ti**. | Ordena hasta ocho destinos por distancia caminando desde el origen indicado. En Calle 100 solicita un origen si falta el GPS. Los tiempos son estimaciones. |
+| Patroclo | Pulsa **Patroclo**, escribe una pregunta o elige una sugerencia. | Reconoce palabras clave, nombres y expresiones de origen y destino. Consulta los datos locales y ofrece acciones como **Mostrar ruta** o **Ver agenda completa**. Conserva las seis preguntas más recientes de la sesión. |
+
+**Prueba rápida en Calle 100.** Pregunta a Patroclo «¿Cómo llego de biblioteca a canchas?», pulsa **Mostrar ruta** y cambia a **3D**. El trayecto debe seguir visible. En Cajicá, prueba «¿Dónde puedo comer?». En ambas sedes puedes preguntar «¿Qué eventos hay hoy?».
+
+### Agenda y perfil
+
+| Función | Cómo usarla | Cómo funciona |
+| --- | --- | --- |
+| Agenda por sede | Abre **Eventos** y elige **Todos**, **Hoy**, **En curso** o **Mis avisos**. | Filtra actividades vigentes en hora de Bogotá. El contador indica cuántas actividades de hoy siguen pendientes o en curso. La agenda inicial está vacía. |
+| Ruta a un evento | Abre una actividad y pulsa **Ver lugar** o **Cómo llegar**. | La actividad está vinculada a un lugar del directorio. La app selecciona la sede correspondiente y abre la ficha o inicia el recorrido. |
+| Recordatorios | En un evento futuro, pulsa **Avisarme 15 minutos antes**. Para cancelarlo, pulsa **Quitar recordatorio**. | Con permiso, Android programa la notificación. Sin permiso, la app puede mostrar el aviso mientras está abierta. Si el evento cambia, el aviso se actualiza cuando el dispositivo recibe la modificación. |
+| Perfil local | En **Mi perfil → Editar perfil**, agrega nombre, programa, semestre, código opcional y foto. | Guarda los datos en ese dispositivo. Puedes usar el selector de fotos de Android o elegir una imagen desde el Editor. El perfil es opcional para navegar. |
+| Favoritos e historial | Pulsa **Guardar lugar** en una ficha. Consulta **Guardados** y **Lugares consultados** en **Mi perfil**. | Permite volver a fichas y destinos de ambas sedes. El historial guarda lugares consultados, sin registrar trayectorias GPS. Puedes borrar el historial o eliminar los datos personales y avisos. |
+
+### Administración
+
+Entra en **Modo administrador** con tu usuario y llave. Las ediciones se guardan primero en el dispositivo. Para compartirlas, sigue los [pasos de sincronización](#5-compartir-los-datos-sin-dominio).
+
+| Función | Dónde se usa | Qué permite hacer |
+| --- | --- | --- |
+| Cuentas locales | **Modo administrador → Registro** | Crear una cuenta con un código de registro disponible. La cuenta pertenece a esa instalación. |
+| Lugares y servicios de Cajicá | **Gestión de lugares** | Crear, editar y eliminar lugares y sus espacios interiores. Cada servicio se asocia a un edificio y puede incluir piso, horario e indicaciones. |
+| Caminos y modelos de Cajicá | **Mapas y eventos → Cajicá → Editar mapa y caminos de Cajicá** | Mover nodos, conectarlos, asociar una puerta a un lugar y editar edificaciones con formas, dimensiones y rotación. |
+| Directorio de Calle 100 | **Mapas y eventos → Calle 100 → Lugares, pisos y servicios** | Editar las fichas, escribir pisos y servicios y tocar el punto del plano que servirá de entrada. |
+| Conexiones de Calle 100 | **Calle 100 → Editar conexiones peatonales** | Elegir dos puntos para crear o cerrar un tramo. Se rechazan cambios que dejen puntos aislados. Es posible restaurar la red original. |
+| Gestión de eventos | **Mapas y eventos → sede → Crear evento** | Definir lugar, título, categoría, descripción, inicio y fin. Para editar o eliminar una actividad, ábrela desde la lista de esa sede. |
+| Reporte PDF local | **Reportes → Descargar reporte PDF** | Generar el ranking de búsquedas de Cajicá registradas en esa instalación. El reporte indica el periodo y puede incluir el mes anterior. En Android se guarda en `Descargas/CampusConecta` o en la carpeta de la app. |
+| Ranking central | **Sincronización y estadísticas → Consultar ranking del mes** | Consultar con la clave del servidor los recuentos recibidos de ambas sedes. Una apertura de ficha o selección de destino no acredita una visita física. |
+
+### Datos compartidos
+
+| Datos | Cuándo se envían | Qué ocurre al perder la conexión |
+| --- | --- | --- |
+| Lugares, servicios, nodos, conexiones y modelos de Cajicá | Cuando el administrador pulsa **Publicar** en **Cajicá**. | Se conserva la copia local. Las ediciones pendientes se publican manualmente al recuperar la conexión. |
+| Eventos de ambas sedes, directorio y caminos de Calle 100 | Cuando el administrador publica **Agenda y Calle 100**. | La última agenda descargada sigue disponible. Los cambios remotos se reciben al volver a consultar el servidor. |
+| Recuentos diarios por lugar | Solo con **Conectar catálogo y estadísticas**. | Los lotes pendientes se reintentan al reconectar. El servidor reconoce los ya confirmados para evitar duplicados. |
+| Perfil, foto, favoritos, historial personal, recordatorios y cuentas locales | Permanecen en el dispositivo. | Siguen disponibles localmente. Reinstalar la aplicación puede eliminarlos. |
+
+Cada publicación tiene una versión. Si dos administradores parten de la misma versión, el servidor acepta la primera publicación y rechaza la segunda para evitar sobrescribir los cambios. Antes de descargar la versión nueva, conserva una copia de tus ediciones pendientes.
+
+### Código fuente
+
+| Módulo | Archivos principales |
+| --- | --- |
+| Selección de sede, vistas y red peatonal | [InterfazCampus.Sedes.cs](campus/Assets/Scripts/UI/InterfazCampus.Sedes.cs), [RedCaminos.cs](campus/Assets/Scripts/RedCaminos.cs), [RedPlano.cs](campus/Assets/Scripts/Mapa/RedPlano.cs) |
+| GPS y generación del mapa | [UbicacionController.cs](campus/Assets/Scripts/UbicacionController.cs), [MapaCalle100.cs](campus/Assets/Scripts/Mapa/MapaCalle100.cs), [GeometriaCalle100.cs](campus/Assets/Scripts/Mapa/GeometriaCalle100.cs) |
+| Lugares, recomendaciones, perfil y asistente | [LugaresPath](campus/Assets/Scripts/UI/InterfazCampus.LugaresPath.cs), [Patroclo](campus/Assets/Scripts/UI/InterfazCampus.Patroclo.cs), [DatosPath](campus/Assets/Scripts/Path/DatosPath.cs) |
+| Eventos y administración | [AgendaPath](campus/Assets/Scripts/UI/InterfazCampus.AgendaPath.cs), [AlertasPath](campus/Assets/Scripts/Path/AlertasPath.cs), [GestionPath](campus/Assets/Scripts/UI/InterfazCampus.GestionPath.cs) |
+| Sincronización y estadísticas | [Cliente Unity](campus/Assets/Scripts/UI/InterfazCampus.RedPath.cs), [Cola de consultas](campus/Assets/Scripts/Path/UsoPath.cs), [API](backend/sincronizacion.py), [Almacenamiento](backend/datos_multisede.py) |
 
 ## 1. Preparar el proyecto en Windows
 
 1. En GitHub Desktop, clona [CampusUMNG](https://github.com/sab1103b/CampusUMNG) o abre tu copia y selecciona la rama **Fabian-experimental**. Guarda tus cambios pendientes antes de usar **Fetch origin** y **Pull origin**.
 2. En **Repository → Show in Explorer**, comprueba que `campus` y `backend` estén al mismo nivel. Esa carpeta es la raíz del repositorio. El proyecto de Unity se encuentra dentro de `campus`.
-3. Si tienes el paquete de actualización de las fases 1 y 2, aplícalo solo si la copia todavía no contiene esos cambios. Cierra Unity, descomprime el ZIP en una carpeta temporal y copia su contenido a la raíz. Combina las carpetas y revisa los archivos modificados en GitHub Desktop. El paquete incluye UMNG Path y está preparado sobre `7dae84b`. Evita crear `campus/campus`.
-4. Con la fase 2 instalada, deja la configuración inicial en `campus/Assets/Resources/Sedes/AgendaPath.json` para probar en un único dispositivo.
+3. La rama ya incluye las fases 1 y 2. Si faltan `Iniciar-Campus.cmd` o `campus/Assets/Scripts/Path/VerificacionPath.cs`, comprueba la rama y descarga sus últimos cambios.
+4. Para probar en un único dispositivo conserva la configuración inicial de `campus/Assets/Resources/Sedes/AgendaPath.json`.
 
 ```json
 {"url":"","estadisticas":false}
 ```
 
-Esta actualización conserva las escenas y la base de datos del proyecto original. Si ya configuraste el servidor desde el panel de administración, la preferencia guardada en el equipo tiene prioridad. Para volver al modo local consulta el paso 5.
+Si ya configuraste el servidor desde el panel de administración, la preferencia guardada en el equipo tiene prioridad. Para volver al modo local consulta el paso 5.
 
 ## 2. Ejecutar en Unity
 
@@ -43,7 +110,7 @@ En el Inspector del componente `UbicacionController`, activa **Usar Simulacion E
 
 ## 3. Probar eventos sin servidor
 
-_Requiere la fase 1. Si solo estás probando el mapa, puedes pasar a la sección de Android._
+_Si solo estás probando el mapa, puedes pasar a la sección de Android._
 
 La agenda comienza vacía. En modo local, cada instalación conserva sus propios datos. Un evento creado en el Editor se queda en el PC.
 
@@ -119,7 +186,7 @@ El ranking central cuenta consultas de fichas y destinos. Agrupa por día de Bog
 | Cliente C# y servidor local | Se probaron la descarga, la publicación, el rechazo de cambios desactualizados y el reintento de estadísticas en un entorno con componentes de Unity simulados. |
 | Unity y Android | Queda por verificar la compilación completa, la instalación del APK y los permisos, el GPS y los avisos en equipos físicos. |
 
-La red de Calle 100 comienza con cuatro lugares de referencia. Los tiempos son estimaciones. Hay que contrastar las entradas y los recorridos en el predio antes de usarlos como guía definitiva. El menú **Campus → Verificar UMNG Path** permite repetir la comprobación de rutas en el Editor. El archivo `UMNG-Path.md` del paquete incluye pruebas manuales para el resto de los módulos.
+La red de Calle 100 comienza con cuatro lugares de referencia. Los tiempos son estimaciones. Hay que contrastar las entradas y los recorridos en el predio antes de usarlos como guía definitiva. El menú **Campus → Verificar UMNG Path** permite repetir la comprobación de rutas en el Editor. La [guía de UMNG Path](UMNG-Path.md) incluye pruebas manuales para el resto de los módulos.
 
 ## 6. Operación técnica
 
